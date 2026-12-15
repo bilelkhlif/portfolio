@@ -28,6 +28,7 @@ export class EarthScene {
   private loader = new THREE.TextureLoader();
   private time = 0;
   private drift = 0;
+  private intro = 0;
 
   constructor(private renderer: THREE.WebGLRenderer, private tier: Tier) {
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.001, 200);
@@ -153,6 +154,8 @@ export class EarthScene {
   update(dt: number, p: number, mode: 'descent' | 'ascent', px: number, py: number, aspect: number, reduced: boolean) {
     this.time += dt;
     if (!reduced) this.drift += dt;
+    this.intro = reduced ? 99 : this.intro + dt;
+    const ie = 1 - Math.pow(1 - Math.min(1, this.intro / 5.5), 3); // ease-out over 5.5 s
     this.starMat.uniforms.uTime.value = this.time;
     this.starMat.uniforms.uTwinkle.value = reduced ? 0 : 1;
     this.cloudMat.uniforms.uCloudShift.value = this.earthMat.uniforms.uCloudShift.value = (this.drift * 0.00012) % 1;
@@ -162,10 +165,11 @@ export class EarthScene {
     // sub-satellite point drifts from the central Mediterranean to Tunisia
     const lat0 = mode === 'descent' ? 26 : 30, lon0 = mode === 'descent' ? 18 + this.drift * 0.15 : 22 + this.drift * 0.12;
     const lat1 = 36.6, lon1 = 10.4;
-    const lat = lat0 + (lat1 - lat0) * e;
-    const lon = lon0 + (lon1 - lon0) * e;
+    const swing = mode === 'descent' ? (1 - ie) * (1 - e) : 0;
+    const lat = lat0 + (lat1 - lat0) * e - swing * 8;
+    const lon = lon0 + (lon1 - lon0) * e + swing * 38;
     const alt0 = narrow ? 3.4 : 2.75, alt1 = 0.011;
-    const alt = alt0 * Math.pow(alt1 / alt0, Math.pow(e, 1.15));
+    const alt = alt0 * Math.pow(alt1 / alt0, Math.pow(e, 1.15)) * (1 + swing * 1.4);
     const S = new THREE.Vector3(); dirLatLon(lat, lon, this.tmp); S.set(this.tmp.x, this.tmp.y, this.tmp.z);
     const cam = this.camera;
     cam.position.copy(S).multiplyScalar(1 + alt);
