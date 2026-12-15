@@ -133,16 +133,6 @@ export function startExperience() {
   const out = q('[data-lab-out]');
   strength?.addEventListener('input', () => { photo.strength = +strength.value / 100; if (out) out.textContent = `${strength.value}%`; });
 
-  // ---- rail highlighting
-  const rail = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rail a'));
-  const chapters = rail.map((a) => document.querySelector<HTMLElement>(a.getAttribute('href')!)).filter(Boolean) as HTMLElement[];
-  const updateRail = () => {
-    const mid = scrollY + H * 0.45;
-    let idx = 0;
-    chapters.forEach((c, i) => { if (c.offsetTop <= mid) idx = i; });
-    rail.forEach((a, i) => a.classList.toggle('is-active', i === idx));
-  };
-
   // ---- loading
   let started = false;
   earth.load().then(() => {
@@ -227,7 +217,6 @@ export function startExperience() {
     hudT += dt;
     if (hudT > 0.12) {
       hudT = 0;
-      updateRail();
       if (hud.root) hud.root.style.opacity = midFlow ? '0' : '1';
       if (hud.alt && hud.pos) {
         if (mixB > 0.5) {

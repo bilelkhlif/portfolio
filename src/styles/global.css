@@ -413,3 +413,14 @@ html:not(.has-webgl) .lab .seg, html:not(.has-webgl) .lab .range { display: none
 .label-illustrative, .label-research { justify-self: start; }
 .index-item[hidden] { display: none; }
 .page-hero .facts { margin: 26px 0 8px; }
+/* mobile robustness */
+.steps > *, .grid-2 > *, .grid-3 > *, .channel > *, .journey > *, .contact > *, .case > *, .brief > *, .section-head > * { min-width: 0; }
+.panel { max-width: min(560px, 100%); }
+.eq { max-width: 100%; }
+@media (max-width: 720px) {
+  .hero__scroll { display: none; }
+  #contact > .wrap { position: relative !important; min-height: 0 !important; padding-block: 18vh 10vh; }
+  #contact { min-height: 0 !important; }
+  .display { font-size: clamp(40px, 12vw, 64px); }
+  .compare-meta { flex-wrap: wrap; }
+}

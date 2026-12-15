@@ -45,6 +45,24 @@ export function initChrome() {
   } else rv.forEach((el) => el.classList.add('is-in'));
 
   initCompares();
+  initRail();
+}
+
+/** Highlight the chapter currently under the reading line. */
+function initRail() {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rail a'));
+  if (!links.length) return;
+  const targets = links.map((a) => document.querySelector<HTMLElement>(a.getAttribute('href')!));
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const line = innerHeight * 0.45;
+    let idx = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= line) idx = i; });
+    links.forEach((a, i) => { a.classList.toggle('is-active', i === idx); if (i === idx) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  update();
 }
 
 /** Before/after comparator: two synchronised videos, split by a draggable divider. */
