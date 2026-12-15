@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, asset, type Lang } from '../i18n';
+
+interface Props { lang: Lang; lab: 'cesbio' | 'onera' }
+const { lang, lab } = Astro.props;
+const fr = lang === 'fr';
+const tr = (en: string, f: string) => (fr ? f : en);
+const cv = asset('cv/Bilel_Khlif_CV.pdf');
+const P = (s: string) => href(s, lang);
+
+const C = lab === 'cesbio' ? {
+  title: tr('For CESBIO — learning to emulate radiative transfer', 'Pour le CESBIO — apprendre à émuler le transfert radiatif'),
+  desc: tr('Research brief for CESBIO: how Bilel Khlif’s work on physics-based image simulation and neural surrogates relates to emulating infrared atmospheric radiance around DART.', 'Dossier pour le CESBIO : en quoi les travaux de Bilel Khlif en simulation physique d’images et substituts neuronaux préparent l’émulation de la luminance atmosphérique infrarouge autour de DART.'),
+  kicker: tr('Research brief · CESBIO, Toulouse', 'Dossier de recherche · CESBIO, Toulouse'),
+  h1: tr('Learning to emulate radiative transfer', 'Apprendre à émuler le transfert radiatif'),
+  lede: tr(
+    'The research question that interests me most is the one between my two strands of work: can a generative model learn to reproduce what a physical radiative-transfer model computes — here, infrared atmospheric radiance around DART — fast enough to be used where the physical model is too slow, and honestly enough to know where it fails?',
+    'La question qui m’intéresse le plus est celle qui relie mes deux axes de travail : un modèle génératif peut-il apprendre à reproduire ce que calcule un modèle physique de transfert radiatif — ici, la luminance atmosphérique infrarouge autour de DART — assez vite pour servir là où le modèle physique est trop lent, et assez honnêtement pour savoir où il échoue ?'),
+  rows: [
+    [tr('Radiative transfer and atmospheric optics', 'Transfert radiatif et optique atmosphérique'), tr('Blur UAV dust channel: Beer–Lambert extinction integrated along camera rays, Henyey–Greenstein forward scattering, multiple-scattering glow, exported optical-depth and transmission maps. The atmosphere on this site: single-scattering Rayleigh + Mie ray marching.', 'Canal poussière de Blur UAV : extinction de Beer–Lambert intégrée le long des rayons, diffusion avant Henyey–Greenstein, halo de diffusion multiple, cartes d’épaisseur optique et de transmission exportées. L’atmosphère de ce site : diffusion simple Rayleigh + Mie par lancer de rayons.'), 'projects/blur-uav/'],
+    [tr('Emulators of physical models', 'Émulateurs de modèles physiques'), tr('Two solver → surrogate projects (Navier–Stokes → LSTM, heat conduction → MLP), with held-out evaluation against baselines — and a documented case where the surrogate learned a simulation artefact.', 'Deux projets solveur → substitut (Navier–Stokes → LSTM, conduction → MLP), évalués sur données tenues à l’écart face à des références — et un cas documenté où le substitut a appris un artefact de simulation.'), 'projects/thermal-surrogate/'],
+    [tr('Generative modelling', 'Modélisation générative'), tr('A convolutional VAE on a seeded synthetic dataset (reconstruction vs generation, and why VAEs blur); a physical render with an optional learned refinement in the rain generator.', 'Un VAE convolutionnel sur données synthétiques à graine fixée (reconstruction vs génération, et pourquoi un VAE floute) ; un rendu physique avec raffinement appris optionnel dans le générateur de pluie.'), 'research/'],
+    [tr('Simulation-based datasets', 'Jeux de données issus de simulations'), tr('Seeded parameter sampling, per-sample metadata and source-level splits in Blur UAV; diversity-driven selection of source clips — the same discipline an emulator’s training set needs.', 'Tirage de paramètres à graine fixée, métadonnées par échantillon et découpage par source dans Blur UAV ; sélection des clips par diversité — la même discipline qu’exige le jeu d’entraînement d’un émulateur.'), 'projects/blur-uav/'],
+    [tr('Measurement and statistics', 'Mesure et statistiques'), tr('GreenBench: validated outputs, bootstrap confidence intervals, effect sizes, and a model-versus-measurement comparison.', 'GreenBench : sorties validées, intervalles bootstrap, tailles d’effet, et comparaison modèle contre mesure.'), 'projects/greenbench/'],
+  ],
+  plan: [
+    tr('Reproduce reference DART simulations for a few well-defined scenes and freeze a parameter space (atmosphere, surface, geometry, spectral band).', 'Reproduire des simulations DART de référence sur quelques scènes bien définies et figer un espace de paramètres (atmosphère, surface, géométrie, bande spectrale).'),
+    tr('Sample it with a space-filling design and log every run, so the dataset is reproducible and splits are by scene, not by sample.', 'L’échantillonner par un plan remplissant l’espace et journaliser chaque calcul, pour un jeu reproductible découpé par scène et non par échantillon.'),
+    tr('Start from simple emulators (MLP, Gaussian process) on spectral radiance, then a conditional generative model for spatially resolved fields.', 'Commencer par des émulateurs simples (MLP, processus gaussien) sur la luminance spectrale, puis un modèle génératif conditionnel pour les champs spatialisés.'),
+    tr('Validate physically, not only by pixel error: radiometric consistency, behaviour outside the training range, and a clear speed–accuracy trade-off with confidence intervals.', 'Valider physiquement, pas seulement par l’erreur pixel : cohérence radiométrique, comportement hors du domaine d’entraînement, et un compromis vitesse–précision clair avec intervalles de confiance.'),
+  ],
+  planTitle: tr('How I would start', 'Comment je commencerais'),
+  planNote: tr('A proposal for discussion, not a description of existing work.', 'Une proposition à discuter, pas une description de travaux existants.'),
+} : {
+  title: tr('For ONERA — imaging through the atmosphere', 'Pour l’ONERA — imager à travers l’atmosphère'),
+  desc: tr('Research brief for ONERA: Bilel Khlif’s work on atmospheric degradation of aerial imagery, turbulence, numerical simulation and perception.', 'Dossier pour l’ONERA : travaux de Bilel Khlif sur la dégradation atmosphérique de l’imagerie aérienne, la turbulence, la simulation numérique et la perception.'),
+  kicker: tr('Research brief · ONERA, The French Aerospace Lab', 'Dossier de recherche · ONERA'),
+  h1: tr('Imaging through the atmosphere, from simulation to perception', 'Imager à travers l’atmosphère, de la simulation à la perception'),
+  lede: tr(
+    'Airborne imaging systems are limited less by their sensors than by the air in front of them: extinction, scattering, turbulence and platform motion. My work so far simulates these effects physically to train and test perception models; I would like to continue in a laboratory that studies them with real optics and real flight data.',
+    'Les systèmes d’imagerie aéroportés sont moins limités par leurs capteurs que par l’air devant eux : extinction, diffusion, turbulence et mouvement de la plateforme. Jusqu’ici, mon travail simule physiquement ces effets pour entraîner et tester des modèles de perception ; j’aimerais poursuivre dans un laboratoire qui les étudie avec de vraies optiques et de vraies données de vol.'),
+  rows: [
+    [tr('Optical turbulence', 'Turbulence optique'), tr('Batch generation of turbulence-degraded UAV video with the P2S simulator: strength bands over D/r₀, path length and tilt, seeded per clip, three variants each.', 'Génération par lots de vidéos de drone dégradées par turbulence avec le simulateur P2S : bandes d’intensité sur D/r₀, longueur de trajet et tilt, tirées par clip, trois variantes chacune.'), 'projects/blur-uav/'],
+    [tr('Scene–atmosphere–sensor simulation', 'Simulation scène–atmosphère–capteur'), tr('Blur UAV’s four channels (dust, turbulence, rain, ego-motion blur) with logged physical parameters and ground-truth maps.', 'Les quatre canaux de Blur UAV (poussière, turbulence, pluie, bougé) avec paramètres physiques journalisés et cartes de vérité terrain.'), 'projects/blur-uav/'],
+    [tr('Aerial perception and geometry', 'Perception aérienne et géométrie'), tr('Monocular visual odometry and triangulation scored against exact ground truth; an evaluation protocol based on detector recall under degradation.', 'Odométrie visuelle monoculaire et triangulation évaluées contre une vérité terrain exacte ; un protocole d’évaluation fondé sur le rappel de détecteurs sous dégradation.'), 'projects/visual-odometry/'],
+    [tr('Numerical simulation', 'Simulation numérique'), tr('Incompressible Navier–Stokes (projection method) and transient conduction (finite volumes) written from scratch and verified.', 'Navier–Stokes incompressible (méthode de projection) et conduction transitoire (volumes finis) écrits de zéro et vérifiés.'), 'projects/cfd-lstm/'],
+    [tr('Experimental rigour', 'Rigueur expérimentale'), tr('GreenBench: repeated measurements, validation of outputs, confidence intervals and an honest list of what one machine can show.', 'GreenBench : mesures répétées, validation des sorties, intervalles de confiance et une liste honnête de ce qu’une seule machine peut montrer.'), 'projects/greenbench/'],
+  ],
+  plan: [
+    tr('Turbulence and aero-optical effects on imaging: compare simulators against measured sequences, and quantify their effect on detection and tracking.', 'Effets de la turbulence et aéro-optiques sur l’imagerie : confronter les simulateurs à des séquences mesurées, et quantifier leur effet sur la détection et le suivi.'),
+    tr('Physics-informed restoration: networks trained on simulated pairs, evaluated on real degraded data with uncertainty.', 'Restauration informée par la physique : réseaux entraînés sur paires simulées, évalués sur données réelles dégradées avec incertitude.'),
+    tr('Fast emulators of expensive optical or atmospheric models for in-the-loop use.', 'Émulateurs rapides de modèles optiques ou atmosphériques coûteux pour un usage en boucle.'),
+  ],
+  planTitle: tr('Directions I would like to work on', 'Sujets sur lesquels j’aimerais travailler'),
+  planNote: tr('Interests for discussion; I have no affiliation with ONERA.', 'Pistes à discuter ; je n’ai aucune affiliation avec l’ONERA.'),
+};
+---
+<Base lang={lang} title={`${C.title} — Bilel Khlif`} description={C.desc} path={`${lab}/`} current={lab}>
+  <div class="page">
+    <div class="wrap">
+      <header class="page-hero">
+        <p class="kicker"><span class="dot"></span>{C.kicker}</p>
+        <h1 class="h-xl">{C.h1}</h1>
+        <p class="lede">{C.lede}</p>
+        <div class="facts" style="max-width:900px">
+          <div class="fact"><div class="v" style="font-size:26px">{tr('10 Feb – 15 Sep 2027', '10 fév. – 15 sept. 2027')}</div><div class="k">{tr('availability for an end-of-studies research internship', 'disponibilité pour un stage de fin d’études en recherche')}</div></div>
+          <div class="fact"><div class="v" style="font-size:26px">Sup’Com</div><div class="k">{tr('final-year ICT engineering student, University of Carthage', 'élève ingénieur TIC en dernière année, Université de Carthage')}</div></div>
+          <div class="fact"><div class="v" style="font-size:26px">92 / 1 600</div><div class="k">{tr('national rank, engineering entrance exam (maths & physics)', 'rang national, concours d’entrée (maths & physique)')}</div></div>
+        </div>
+        <div class="toc">
+          <a class="btn btn--primary" href={cv} download>{tr('Download CV (PDF)', 'Télécharger le CV (PDF)')}</a>
+          <a class="btn" href="mailto:bilel.khlif@supcom.tn">bilel.khlif@supcom.tn</a>
+          <a class="btn" href={P('research/')}>{tr('Full research index', 'Index complet des travaux')} →</a>
+          <a class="btn" href={P('')}>{tr('Interactive overview', 'Présentation interactive')} →</a>
+        </div>
+      </header>
+
+      <section aria-labelledby="ev" style="margin-bottom:64px">
+        <h2 id="ev" class="h-l" style="margin-bottom:20px">{tr('Evidence, mapped to the subject', 'Les éléments, rapportés au sujet')}</h2>
+        <ul class="match">
+          {C.rows.map(([k, v, link]) => <li><b>{k}</b><span>{v} <a href={P(link)}>{tr('Details', 'Détails')} →</a></span></li>)}
+        </ul>
+      </section>
+
+      <section class="brief" style="margin-bottom:64px">
+        <div class="card">
+          <p class="meta">{C.planTitle}</p>
+          <ol style="color:var(--ink-2);padding-left:20px;margin:12px 0 0">{C.plan.map((x) => <li style="margin-bottom:10px">{x}</li>)}</ol>
+          <p class="small muted" style="margin-top:12px">{C.planNote}</p>
+        </div>
+        <div class="card">
+          <p class="meta">{tr('What I can show in a first meeting', 'Ce que je peux montrer lors d’un premier échange')}</p>
+          <ul style="color:var(--ink-2);padding-left:20px;margin:12px 0 0">
+            <li style="margin-bottom:10px">{tr('The Blur UAV pipeline end to end, on real UAV clips.', 'Le pipeline Blur UAV de bout en bout, sur de vrais clips de drone.')}</li>
+            <li style="margin-bottom:10px">{tr('The solvers running live, and the surrogate artefact I found by porting one of them.', 'Les solveurs en direct, et l’artefact de substitut découvert en portant l’un d’eux.')}</li>
+            <li style="margin-bottom:10px">{tr('How each number on this site was obtained, and what it does not prove.', 'Comment chaque chiffre de ce site a été obtenu, et ce qu’il ne prouve pas.')}</li>
+          </ul>
+          <p class="small muted" style="margin-top:12px">{tr('Languages: French B2, English C1 (TOEIC 985/990), Arabic native.', 'Langues : français B2, anglais C1 (TOEIC 985/990), arabe langue maternelle.')}</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="key" style="margin-bottom:90px">
+        <h2 id="key" class="h-l" style="margin-bottom:20px">{tr('Key work, in one line each', 'Travaux clés, en une ligne')}</h2>
+        <div class="index-list">
+          <article class="index-item"><p class="yr">2026</p><div><h3><a href={P('projects/blur-uav/')}>Blur UAV</a></h3><p>{tr('Physics-based degradation benchmark for aerial surveillance (research internship, REDX Technologies & AtharX).', 'Banc de dégradations physiques pour la surveillance aérienne (stage de recherche, REDX Technologies & AtharX).')}</p></div><div class="links"><a href="https://bilelkhlif.github.io/sim-AthraX/">{tr('Project page', 'Page du projet')} ↗</a></div></article>
+          <article class="index-item"><p class="yr">2026</p><div><h3><a href={P('projects/thermal-surrogate/')}>{tr('Solver + neural surrogate', 'Solveur + substitut neuronal')}</a></h3><p>{tr('Layered-wall conduction and an MLP emulator; diagnosis of a non-periodic-regime artefact in its labels.', 'Conduction dans une paroi multicouche et émulateur MLP ; diagnostic d’un artefact de régime non périodique dans ses étiquettes.')}</p></div><div class="links"><a href="https://github.com/bilelkhlif/building-thermal-modeling">GitHub ↗</a></div></article>
+          <article class="index-item"><p class="yr">2026</p><div><h3><a href={P('projects/cfd-lstm/')}>{tr('Navier–Stokes + LSTM', 'Navier–Stokes + LSTM')}</a></h3><p>{tr('From-scratch projection-method solver and a recurrent surrogate tested at an unseen viscosity.', 'Solveur à méthode de projection écrit de zéro et substitut récurrent testé à une viscosité inédite.')}</p></div><div class="links"><a href="https://github.com/bilelkhlif/cfd-uav-aerodynamics">GitHub ↗</a></div></article>
+          <article class="index-item"><p class="yr">2026–27</p><div><h3><a href={P('projects/greenbench/')}>GreenBench</a></h3><p>{tr('Energy-measurement protocol with validated outputs and confidence intervals (team of two).', 'Protocole de mesure énergétique avec sorties validées et intervalles de confiance (binôme).')}</p></div><div class="links"><a href="https://bilelkhlif.github.io/greenbench/">Dashboard ↗</a></div></article>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

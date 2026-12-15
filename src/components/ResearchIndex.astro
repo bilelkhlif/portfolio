@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, asset, ui, type Lang } from '../i18n';
+import { projects, featured, domains, type Domain } from '../data/projects';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const tr = (en: string, f: string) => (fr ? f : en);
+const cv = asset('cv/Bilel_Khlif_CV.pdf');
+const order: Domain[] = ['atmosphere', 'physics', 'vision', 'computation', 'systems', 'awards'];
+const all = [...projects].sort((a, b) => order.indexOf(a.domain) - order.indexOf(b.domain));
+---
+<Base lang={lang} title={tr('Research index — Bilel Khlif', 'Index des travaux — Bilel Khlif')} description={tr('A fast, conventional index of Bilel Khlif’s research and engineering work: case studies, project archive, education and contact.', 'Un index rapide et classique des travaux de recherche et d’ingénierie de Bilel Khlif : études de cas, archive des projets, formation et contact.')} path="research/" current="research">
+  <div class="page">
+    <div class="wrap">
+      <header class="page-hero">
+        <p class="kicker"><span class="dot"></span>{tr('For readers with five minutes', 'Pour les lecteurs pressés')}</p>
+        <h1 class="h-xl">{tr('Research index', 'Index des travaux')}</h1>
+        <p class="lede">{tr(
+          'Bilel Khlif — final-year engineering student in Information & Communication Technology at Sup’Com (University of Carthage), after a preparatory cycle in mathematics and physics (national rank 92 / 1,600). I work on physics-based simulation of atmospheric image degradation, numerical solvers with neural surrogates, and careful measurement. Seeking a research internship from 10 February to 15 September 2027, then a PhD.',
+          'Bilel Khlif — élève ingénieur en dernière année de Technologies de l’Information et de la Communication à Sup’Com (Université de Carthage), après des classes préparatoires en mathématiques et physique (rang national 92 / 1 600). Je travaille sur la simulation physique des dégradations atmosphériques d’images, les solveurs numériques avec substituts neuronaux, et la mesure rigoureuse. Je cherche un stage de recherche du 10 février au 15 septembre 2027, puis une thèse.')}</p>
+        <div class="toc">
+          <a class="btn btn--primary" href={cv} download>{tr('Download CV (PDF)', 'Télécharger le CV (PDF)')}</a>
+          <a class="btn" href="mailto:bilel.khlif@supcom.tn">bilel.khlif@supcom.tn</a>
+          <a class="btn" href={href('cesbio/', lang)}>CESBIO →</a>
+          <a class="btn" href={href('onera/', lang)}>ONERA →</a>
+          <a class="btn" href="https://github.com/bilelkhlif">GitHub ↗</a>
+          <a class="btn" href="https://www.linkedin.com/in/bilel-khlif">LinkedIn ↗</a>
+        </div>
+      </header>
+
+      <section aria-labelledby="cs-title" style="margin-bottom:72px">
+        <h2 id="cs-title" class="h-l" style="margin-bottom:24px">{tr('Case studies', 'Études de cas')}</h2>
+        <div class="index-list">
+          {featured.map((p) => (
+            <article class="index-item">
+              <p class="yr">{p.year}</p>
+              <div>
+                <h3><a href={href(`projects/${p.slug}/`, lang)}>{p.title[lang]}</a></h3>
+                <p>{p.short[lang]}</p>
+                <div class="chips">
+                  <span class="chip chip--sky">{domains[p.domain][lang]}</span>
+                  <span class="chip">{p.context[lang]}</span>
+                  <span class={`chip ${p.team === 'team' ? 'chip--sun' : 'chip--ok'}`}>{p.team === 'team' ? ui.common.team[lang] : ui.common.individual[lang]}</span>
+                </div>
+              </div>
+              <div class="links">
+                <a href={href(`projects/${p.slug}/`, lang)}>{ui.common.readCase[lang]} →</a>
+                {p.links.map((l) => <a href={l.url}>{l.label[lang]} ↗</a>)}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="ar-title" style="margin-bottom:72px" data-archive>
+        <h2 id="ar-title" class="h-l" style="margin-bottom:10px">{tr('Complete project archive', 'Archive complète des projets')}</h2>
+        <p class="muted" style="margin-bottom:22px">{tr('Every project worth showing, including small and unfinished ones — each labelled with its context and what is or is not public.', 'Tous les projets utiles à montrer, y compris les petits et les inachevés — chacun avec son contexte et ce qui est public ou non.')}</p>
+        <div class="filters">
+          <label class="sr-only" for="q">{tr('Search projects', 'Rechercher un projet')}</label>
+          <input id="q" type="search" placeholder={tr('Search: turbulence, Qiskit, ROS 2, energy…', 'Rechercher : turbulence, Qiskit, ROS 2, énergie…')} data-q />
+          <div class="seg" role="group" aria-label={tr('Filter by domain', 'Filtrer par domaine')}>
+            <button type="button" aria-pressed="true" data-dom="all">{tr('All', 'Tous')}</button>
+            {order.map((d) => <button type="button" aria-pressed="false" data-dom={d}>{domains[d][lang]}</button>)}
+          </div>
+          <span class="count" aria-live="polite" data-count></span>
+        </div>
+        <div class="index-list">
+          {all.map((p) => (
+            <article class="index-item" data-item data-domain={p.domain} data-text={`${p.title[lang]} ${p.short[lang]} ${p.tech.join(' ')} ${p.context[lang]}`.toLowerCase()}>
+              <p class="yr">{p.year}</p>
+              <div>
+                <h3>{p.featured ? <a href={href(`projects/${p.slug}/`, lang)}>{p.title[lang]}</a> : p.title[lang]}</h3>
+                <p>{p.short[lang]}</p>
+                <div class="chips">
+                  <span class="chip chip--sky">{domains[p.domain][lang]}</span>
+                  <span class="chip">{p.context[lang]}</span>
+                  {p.team && <span class={`chip ${p.team === 'team' ? 'chip--sun' : 'chip--ok'}`}>{p.team === 'team' ? ui.common.team[lang] : ui.common.individual[lang]}</span>}
+                  {!p.publicCode && <span class="chip">{ui.common.private[lang]}</span>}
+                  {p.tech.slice(0, 4).map((t) => <span class="chip">{t}</span>)}
+                </div>
+              </div>
+              <div class="links">
+                {p.featured && <a href={href(`projects/${p.slug}/`, lang)}>{ui.common.caseStudy[lang]} →</a>}
+                {p.links.map((l) => <a href={l.url}>{l.label[lang]} ↗</a>)}
+              </div>
+            </article>
+          ))}
+        </div>
+        <p class="empty" data-empty>{tr('No project matches this search.', 'Aucun projet ne correspond à cette recherche.')}</p>
+      </section>
+
+      <section aria-labelledby="ed-title" class="grid-2" style="margin-bottom:80px;align-items:start">
+        <div>
+          <h2 id="ed-title" class="h-l" style="margin-bottom:18px">{tr('Education & experience', 'Formation & expérience')}</h2>
+          <ul class="match">
+            <li><b>2024 – 2027</b><span>{tr('Engineering cycle, ICT — Sup’Com, University of Carthage (Tunis)', 'Cycle ingénieur, TIC — Sup’Com, Université de Carthage (Tunis)')}</span></li>
+            <li><b>2022 – 2024</b><span>{tr('Preparatory cycle, Mathematics & Physics — IPEIS (Sfax); national entrance exam rank 92 / 1,600', 'Classes préparatoires Mathématiques & Physique — IPEIS (Sfax) ; rang 92 / 1 600 au concours national')}</span></li>
+            <li><b>{tr('Jun – Aug 2026', 'juin – août 2026')}</b><span>{tr('Research & software engineering intern — REDX Technologies & AtharX (Blur UAV)', 'Stagiaire recherche & ingénierie logicielle — REDX Technologies & AtharX (Blur UAV)')}</span></li>
+            <li><b>{tr('Jul – Aug 2025', 'juil. – août 2025')}</b><span>{tr('Software development intern — Talan Tunisie', 'Stagiaire en développement logiciel — Talan Tunisie')}</span></li>
+            <li><b>2025</b><span>{tr('2nd place, IEEE CASS & CRFID Challenge · 2nd place, Tech4Health (IEEE ENET’Com)', '2e place, IEEE CASS & CRFID Challenge · 2e place, Tech4Health (IEEE ENET’Com)')}</span></li>
+            <li><b>{tr('Languages', 'Langues')}</b><span>{tr('Arabic (native) · English C1 (TOEIC 985/990) · French B2', 'Arabe (maternelle) · anglais C1 (TOEIC 985/990) · français B2')}</span></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="h-l" style="margin-bottom:18px">{tr('Methods & tools', 'Méthodes & outils')}</h2>
+          <ul class="match">
+            <li><b>{tr('Imaging physics', 'Physique de l’image')}</b><span>{tr('Beer–Lambert extinction, Mie / Henyey–Greenstein scattering, turbulence (P2S), Marshall–Palmer rain, ego-motion blur', 'Extinction de Beer–Lambert, diffusion Mie / Henyey–Greenstein, turbulence (P2S), pluie de Marshall–Palmer, flou de mouvement propre')}</span></li>
+            <li><b>{tr('Numerics', 'Numérique')}</b><span>{tr('Finite differences / volumes, projection method, explicit stability, ray marching', 'Différences / volumes finis, méthode de projection, stabilité explicite, lancer de rayons')}</span></li>
+            <li><b>{tr('Learning', 'Apprentissage')}</b><span>PyTorch, LSTM, MLP {tr('surrogates', 'substituts')}, VAE, scikit-learn</span></li>
+            <li><b>{tr('Vision', 'Vision')}</b><span>{tr('OpenCV, optical flow, homography, visual odometry, triangulation, monocular depth, segmentation', 'OpenCV, flot optique, homographie, odométrie visuelle, triangulation, profondeur monoculaire, segmentation')}</span></li>
+            <li><b>{tr('Measurement', 'Mesure')}</b><span>{tr('Hardware energy counters, bootstrap confidence intervals, effect sizes', 'Compteurs d’énergie matériels, intervalles bootstrap, tailles d’effet')}</span></li>
+            <li><b>{tr('Software', 'Logiciel')}</b><span>Python, C++, MATLAB, SQL, three.js / WebGL, ROS 2, Docker, Kafka</span></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const root = document.querySelector<HTMLElement>('[data-archive]');
+    if (root) {
+      const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+      const items = Array.from(root.querySelectorAll<HTMLElement>('[data-item]'));
+      const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dom]'));
+      const count = root.querySelector<HTMLElement>('[data-count]')!;
+      const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+      const fr = document.documentElement.lang === 'fr';
+      let dom = 'all';
+      const apply = () => {
+        const terms = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        let n = 0;
+        items.forEach((it) => {
+          const ok = (dom === 'all' || it.dataset.domain === dom) && terms.every((t) => it.dataset.text!.includes(t));
+          it.hidden = !ok; if (ok) n++;
+        });
+        count.textContent = fr ? `${n} projet${n > 1 ? 's' : ''}` : `${n} project${n === 1 ? '' : 's'}`;
+        empty.style.display = n ? 'none' : 'block';
+      };
+      q.addEventListener('input', apply);
+      btns.forEach((b) => b.addEventListener('click', () => { dom = b.dataset.dom!; btns.forEach((o) => o.setAttribute('aria-pressed', String(o === b))); apply(); }));
+      apply();
+    }
+  </script>
+</Base>

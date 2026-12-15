@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Compare from './Compare.astro';
+import StorageChart from './charts/StorageChart.astro';
+import TextSearchChart from './charts/TextSearchChart.astro';
+import JoinsChart from './charts/JoinsChart.astro';
+import LstmChart from './charts/LstmChart.astro';
+import { href, asset, ui, type Lang } from '../i18n';
+import { bySlug, domains, featured } from '../data/projects';
+import { caseBySlug } from '../data/cases';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const fr = lang === 'fr';
+const tr = (en: string, f: string) => (fr ? f : en);
+const p = bySlug(slug);
+const c = caseBySlug(slug);
+const idx = featured.findIndex((f) => f.slug === slug);
+const next = featured[(idx + 1) % featured.length];
+const sections = [
+  ['problem', tr('The problem', 'Le problème')], ['why', tr('Why it matters', 'Pourquoi c’est important')], ['contribution', tr('My contribution', 'Ma contribution')],
+  ['method', tr('Method', 'Méthode')], ['results', tr('Verified results', 'Résultats vérifiés')], ['limitations', tr('Limitations', 'Limites')],
+];
+---
+<Base lang={lang} title={`${p.title[lang]} — Bilel Khlif`} description={c.lede[lang]} path={`projects/${slug}/`} current="project" ogImage={p.thumb ?? 'media/og.jpg'}>
+  <article class="page">
+    <div class="wrap">
+      <header class="page-hero">
+        <p class="kicker"><a href={href('research/', lang)}>← {ui.nav.research[lang]}</a> <span>·</span> <b>{domains[p.domain][lang]}</b></p>
+        <h1 class="h-xl">{p.title[lang]}</h1>
+        <p class="lede">{c.lede[lang]}</p>
+        <div class="toc">
+          {p.links.map((l) => <a class="btn btn--sm" href={l.url}>{l.label[lang]} ↗</a>)}
+        </div>
+      </header>
+      <div class="case">
+        <aside class="case__aside">
+          <dl>
+            <div><dt>{tr('Period', 'Période')}</dt><dd>{c.period[lang]}</dd></div>
+            <div><dt>{tr('Context', 'Contexte')}</dt><dd>{p.context[lang]}</dd></div>
+            <div><dt>{tr('Team', 'Équipe')}</dt><dd>{p.team === 'team' ? ui.common.team[lang] : ui.common.individual[lang]}{p.teamNote && <><br /><span class="small muted">{p.teamNote[lang]}</span></>}</dd></div>
+            {p.status && <div><dt>{tr('Status', 'Statut')}</dt><dd>{p.status[lang]}</dd></div>}
+            <div><dt>{tr('Stack', 'Outils')}</dt><dd><div class="chips" style="margin-top:6px">{c.stack.map((s) => <span class="chip">{s}</span>)}</div></dd></div>
+            <div><dt>{tr('On this page', 'Sur cette page')}</dt><dd>{sections.map(([id, l]) => <><a href={`#${id}`}>{l}</a><br /></>)}</dd></div>
+          </dl>
+        </aside>
+        <div class="case__body">
+          <h2 id="problem">{sections[0][1]}</h2><p>{c.problem[lang]}</p>
+          <h2 id="why">{sections[1][1]}</h2><p>{c.why[lang]}</p>
+          <h2 id="contribution">{sections[2][1]}</h2><ul>{c.contribution[lang].map((x) => <li set:html={x} />)}</ul>
+          <h2 id="method">{sections[3][1]}</h2><ul>{c.method[lang].map((x) => <li set:html={x} />)}</ul>
+          {c.media.map((m) => m.kind === 'compare' ? (
+            <figure><span class="label-research">{ui.common.research[lang]}</span><div style="margin-top:10px"><Compare lang={lang} clip={m.clip!} label={ui.common.degraded[lang]} meta={m.caption?.[lang]} /></div></figure>
+          ) : m.kind === 'chart' ? (
+            <div class="card" style="margin:22px 0">{m.chart === 'storage' ? <StorageChart lang={lang} /> : m.chart === 'textsearch' ? <TextSearchChart lang={lang} /> : m.chart === 'joins' ? <JoinsChart lang={lang} /> : <LstmChart lang={lang} />}</div>
+          ) : (
+            <figure style="margin:22px 0"><div class:list={['figure', !m.white && 'figure--dark']}><img src={asset(m.src!)} alt={m.alt?.[lang] ?? ''} loading="lazy" decoding="async" width={m.w} height={m.h} /></div>{m.caption && <figcaption>{m.caption[lang]}</figcaption>}</figure>
+          ))}
+          <h2 id="results">{sections[4][1]}</h2><ul>{c.results[lang].map((x) => <li set:html={x} />)}</ul>
+          <h2 id="limitations">{sections[5][1]}</h2><ul>{c.limitations[lang].map((x) => <li set:html={x} />)}</ul>
+          <hr />
+          <p class="small muted">{tr('All numbers on this page come from the linked repositories or from re-running their code; nothing is extrapolated.', 'Tous les chiffres de cette page proviennent des dépôts cités ou de la réexécution de leur code ; rien n’est extrapolé.')}</p>
+          <div class="chips" style="margin-top:20px">
+            <a class="btn" href={href('research/', lang)}>← {ui.common.back[lang]}</a>
+            <a class="btn btn--primary" href={href(`projects/${next.slug}/`, lang)}>{tr('Next case study', 'Étude suivante')}: {next.title[lang].split(' — ')[0]} →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</Base>

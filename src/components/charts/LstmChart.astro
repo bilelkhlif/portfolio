@@ -1,0 +1,40 @@
+---
+import d from '../../data/lstm.json';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const s: number[] = (d as any).series; const st: number = (d as any).start;
+const pred: number[] = (d as any).pred; const truth: number[] = (d as any).truth;
+const persist = s[st - 1];
+const i0 = st - 20, i1 = st + pred.length;
+const vals = [...s.slice(i0, i1), ...pred, persist];
+const vmin = Math.min(...vals), vmax = Math.max(...vals);
+const pad = (vmax - vmin) * 0.12;
+const W = 640, H = 290, L = 70, R = 150, T = 14, B = 40;
+const sx = (i: number) => L + ((i - i0) / (i1 - 1 - i0)) * (W - L - R);
+const sy = (v: number) => T + (1 - (v - (vmin - pad)) / (vmax - vmin + 2 * pad)) * (H - T - B);
+const path = (arr: number[], off: number) => arr.map((v, k) => `${k ? 'L' : 'M'}${sx(off + k).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+const nf = (v: number, dg = 4) => v.toLocaleString(fr ? 'fr-FR' : 'en-GB', { minimumFractionDigits: dg, maximumFractionDigits: dg });
+const ticks = Array.from({ length: 5 }, (_, k) => vmin - pad + ((vmax - vmin + 2 * pad) * k) / 4);
+const lab = { hist: fr ? 'historique observé' : 'observed history', truth: fr ? 'vérité (solveur)' : 'ground truth (solver)', lstm: 'LSTM', pers: fr ? 'persistance' : 'persistence' };
+---
+<figure class="chart viz" role="group" aria-labelledby="lstm-cap">
+  <div class="legend"><span><i style="background:var(--ink-2)"></i>{lab.hist}</span><span><i style="background:var(--series-1)"></i>{lab.truth}</span><span><i style="background:var(--series-2)"></i>{lab.lstm}</span><span><i style="background:none;border-top:2px dashed var(--ink-3);height:0;border-radius:0"></i>{lab.pers}</span></div>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fr ? 'Prévision LSTM de l’énergie cinétique sur 10 pas, comparée à la vérité et à la persistance' : 'LSTM 10-step forecast of kinetic energy versus ground truth and persistence'}>
+    {ticks.map((t) => (<g><line class="grid" x1={L} x2={W - R} y1={sy(t)} y2={sy(t)} /><text x={L - 8} y={sy(t) + 4} text-anchor="end">{nf(t)}</text></g>))}
+    {[i0, st - 10, st, i1 - 1].map((i) => (<text x={sx(i)} y={H - 20} text-anchor="middle">{i}</text>))}
+    <text x={(L + W - R) / 2} y={H - 2} text-anchor="middle">{fr ? 'pas de temps du solveur' : 'solver time step'}</text>
+    <line class="axis" x1={L} x2={W - R} y1={H - B} y2={H - B} />
+    <rect x={sx(st - 0.5)} y={T} width={sx(i1 - 1) - sx(st - 0.5) + 6} height={H - T - B} fill="rgba(255,255,255,0.035)" />
+    <path d={path(s.slice(i0, st), i0)} fill="none" stroke="var(--ink-2)" stroke-width="2" />
+    <path d={`M${sx(st - 1)},${sy(persist)} L${sx(i1 - 1)},${sy(persist)}`} stroke="var(--ink-3)" stroke-width="2" stroke-dasharray="5 5" />
+    <path d={path([s[st - 1], ...truth], st - 1)} fill="none" stroke="var(--series-1)" stroke-width="2" />
+    {pred.map((v, k) => (<g class="mark"><title>{`${fr ? 'pas' : 'step'} ${st + k}: LSTM ${nf(v, 5)} · ${fr ? 'vérité' : 'truth'} ${nf(truth[k], 5)}`}</title><circle cx={sx(st + k)} cy={sy(v)} r="4.5" fill="var(--series-2)" stroke="var(--bg)" stroke-width="2" /></g>))}
+    <text class="lbl" x={sx(i1 - 1) + 12} y={sy(truth[truth.length - 1]) - 4}>{fr ? 'vérité ≈ LSTM' : 'truth ≈ LSTM'}</text>
+    <text class="lbl" x={sx(i1 - 1) + 12} y={sy(persist) + 14}>{lab.pers}</text>
+  </svg>
+  <figcaption id="lstm-cap">{fr
+    ? `Viscosité ν = 0,1 jamais vue à l’entraînement. Erreur absolue moyenne sur 10 pas : ${(d as any).mae.toExponential(1).replace('.', ',')} (LSTM) contre ${(d as any).persistence_mae.toExponential(1).replace('.', ',')} (persistance), soit ≈ 21× plus faible sur cette fenêtre ; médiane ≈ 15× sur toutes les fenêtres de la série. Réexécution du dépôt, graine 0.`
+    : `Viscosity ν = 0.1, never seen in training. 10-step mean absolute error: ${(d as any).mae.toExponential(1)} (LSTM) vs ${(d as any).persistence_mae.toExponential(1)} (persistence) — ≈21× lower on this window; median ≈15× across all windows of the series. Re-run of the repository, seed 0.`}</figcaption>
+</figure>

@@ -1,0 +1,38 @@
+---
+import gb from '../../data/greenbench.json';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const rows = (gb as any)['join-algorithms'].groups[0].rows.map((r: any) => ({ ...r, threads: +(r.label.match(/(\d+) thread/)?.[1] ?? 1) }));
+const W = 640, H = 320, L = 58, R = 24, T = 16, B = 44;
+const x0 = 0.22, x1 = 0.6, y0 = 0.5, y1 = 1.5;
+const sx = (v: number) => L + ((v - x0) / (x1 - x0)) * (W - L - R);
+const sy = (v: number) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+const nf = (v: number, d = 2) => v.toLocaleString(fr ? 'fr-FR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+const front = rows.filter((r: any) => r.pareto).sort((a: any, b: any) => a.duration.median - b.duration.median);
+const names = { hash: fr ? 'Jointure par hachage' : 'Hash join', sort_merge: fr ? 'Tri-fusion' : 'Sort-merge join' } as Record<string, string>;
+const col = (v: string) => (v === 'hash' ? 'var(--series-1)' : 'var(--series-2)');
+---
+<figure class="chart viz" role="group" aria-labelledby="join-cap">
+  <div class="legend"><span><i style="background:var(--series-1)"></i>{names.hash}</span><span><i style="background:var(--series-2)"></i>{names.sort_merge}</span><span><i style="background:none;border:1.5px solid var(--ink);border-radius:50%"></i>{fr ? 'front de Pareto' : 'Pareto front'}</span></div>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fr ? 'Énergie en fonction du temps pour huit configurations de jointure' : 'Energy versus time for eight join configurations'}>
+    {[0.6, 0.8, 1.0, 1.2, 1.4].map((t) => (<g><line class="grid" x1={L} x2={W - R} y1={sy(t)} y2={sy(t)} /><text x={L - 8} y={sy(t) + 4} text-anchor="end">{nf(t, 1)} J</text></g>))}
+    {[0.25, 0.3, 0.4, 0.5, 0.6].map((t) => (<text x={sx(t)} y={H - 24} text-anchor="middle">{nf(t, 2)} s</text>))}
+    <text x={(L + W - R) / 2} y={H - 4} text-anchor="middle">{fr ? 'durée médiane (plus à gauche = plus rapide)' : 'median duration (left = faster)'}</text>
+    <line class="axis" x1={L} x2={W - R} y1={H - B} y2={H - B} />
+    <path d={front.map((r: any, i: number) => `${i ? 'L' : 'M'}${sx(r.duration.median).toFixed(1)},${sy(r.energy.median).toFixed(1)}`).join(' ')} fill="none" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="4 4" />
+    {rows.map((r: any) => (
+      <g class="mark">
+        <title>{`${names[r.variant]} · ${r.threads} thread(s): ${nf(r.energy.median)} J, ${nf(r.duration.median, 3)} s${r.d_energy_pct != null ? ` (${r.d_energy_pct > 0 ? '+' : ''}${nf(r.d_energy_pct, 1)} % ${fr ? 'vs hachage 1 thread' : 'vs hash 1 thread'})` : ''}`}</title>
+        <circle cx={sx(r.duration.median)} cy={sy(r.energy.median)} r="14" fill="transparent" />
+        {r.pareto && <circle cx={sx(r.duration.median)} cy={sy(r.energy.median)} r="10" fill="none" stroke="var(--ink)" stroke-width="1.5" />}
+        <circle cx={sx(r.duration.median)} cy={sy(r.energy.median)} r="5.5" fill={col(r.variant)} stroke="var(--bg)" stroke-width="2" />
+        <text class="val" x={sx(r.duration.median) + 13} y={sy(r.energy.median) + 4}>{r.threads}T</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption id="join-cap">{fr
+    ? 'Le plus rapide n’est pas le plus sobre : toutes les jointures multi-threads ont consommé plus que la jointure par hachage sur un seul thread (la plus sobre), même quand elles allaient plus vite. « nT » = nombre de threads.'
+    : 'Fastest is not greenest: every multi-threaded join used more energy than the single-threaded hash join (the most frugal), even when it ran faster. “nT” = thread count.'}</figcaption>
+</figure>

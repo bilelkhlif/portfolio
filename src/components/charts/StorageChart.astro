@@ -1,0 +1,44 @@
+---
+import gb from '../../data/greenbench.json';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const rows = [...(gb as any)['storage-formats'].groups[0].rows].sort((a: any, b: any) => a.energy.median - b.energy.median);
+const W = 640, rowH = 34, top = 8, left = 168, right = 64;
+const H = top + rows.length * rowH + 34;
+const max = Math.max(...rows.map((r: any) => r.energy.hi)) * 1.05;
+const x = (v: number) => left + (v / max) * (W - left - right);
+const ticks = [0, 1, 2, 3, 4, 5, 6, 7].filter((t) => t <= max);
+const fr = lang === 'fr';
+const nf = (v: number, d = 2) => v.toLocaleString(fr ? 'fr-FR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+const nameFr: Record<string, string> = { 'JSON lines': 'JSON lines', 'Parquet (uncompressed)': 'Parquet (non compressé)' };
+const label = (s: string) => (fr ? nameFr[s] ?? s : s);
+---
+<figure class="chart viz" role="group" aria-labelledby="storage-cap">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fr ? 'Énergie dynamique médiane par format de stockage, avec intervalles de confiance à 95 %' : 'Median dynamic energy per storage format, with 95% confidence intervals'}>
+    {ticks.map((t) => (<g><line class="grid" x1={x(t)} x2={x(t)} y1={top} y2={H - 26} /><text x={x(t)} y={H - 10} text-anchor="middle">{t} J</text></g>))}
+    {rows.map((r: any, i: number) => {
+      const y = top + i * rowH + 8;
+      const base = r.baseline;
+      return (
+        <g class="mark">
+          <title>{`${label(r.label)}: ${nf(r.energy.median)} J (95% CI ${nf(r.energy.lo)}–${nf(r.energy.hi)}), ${nf(r.duration.median)} s${r.d_energy_pct != null ? `, ${r.d_energy_pct > 0 ? '+' : ''}${nf(r.d_energy_pct, 1)} % vs CSV` : ''}`}</title>
+          <text class="lbl" x={left - 12} y={y + 13} text-anchor="end">{label(r.label)}</text>
+          <rect x={left} y={y} width={Math.max(2, x(r.energy.median) - left)} height="18" rx="4" fill={base ? 'var(--ink-3)' : r.pareto ? 'var(--series-1)' : 'color-mix(in oklab, var(--series-1) 55%, var(--bg))'} />
+          <line x1={x(r.energy.lo)} x2={x(r.energy.hi)} y1={y + 9} y2={y + 9} stroke="var(--ink)" stroke-width="1.5" />
+          <line x1={x(r.energy.lo)} x2={x(r.energy.lo)} y1={y + 4} y2={y + 14} stroke="var(--ink)" stroke-width="1.5" />
+          <line x1={x(r.energy.hi)} x2={x(r.energy.hi)} y1={y + 4} y2={y + 14} stroke="var(--ink)" stroke-width="1.5" />
+          <text class="val" x={x(r.energy.hi) + 8} y={y + 13}>{base ? (fr ? 'référence' : 'baseline') : `${r.d_energy_pct > 0 ? '+' : '−'}${nf(Math.abs(r.d_energy_pct), 0)} %`}</text>
+        </g>
+      );
+    })}
+    <line class="axis" x1={left} x2={left} y1={top} y2={H - 26} />
+  </svg>
+  <figcaption id="storage-cap">{fr
+    ? 'Énergie dynamique médiane (énergie du boîtier CPU moins la consommation au repos) pour lire et agréger le même jeu de données ; 10 répétitions par format, barres = IC 95 % bootstrap. Bleu plein : configurations sur le front de Pareto énergie/temps.'
+    : 'Median dynamic energy (CPU-package energy minus idle) to read and aggregate the same dataset; 10 repetitions per format, whiskers = 95% bootstrap CI. Solid blue: configurations on the energy/time Pareto front.'}</figcaption>
+  <details class="small"><summary>{fr ? 'Tableau des données' : 'Data table'}</summary>
+    <table class="data"><thead><tr><th>{fr ? 'Format' : 'Format'}</th><th>{fr ? 'Énergie (J)' : 'Energy (J)'}</th><th>IC 95 %</th><th>{fr ? 'Durée (s)' : 'Time (s)'}</th><th>Δ vs CSV</th></tr></thead>
+    <tbody>{rows.map((r: any) => (<tr><td>{label(r.label)}</td><td>{nf(r.energy.median)}</td><td>{nf(r.energy.lo)}–{nf(r.energy.hi)}</td><td>{nf(r.duration.median)}</td><td>{r.d_energy_pct == null ? '—' : `${nf(r.d_energy_pct, 1)} % [${nf(r.d_energy_ci[0], 1)}, ${nf(r.d_energy_ci[1], 1)}]`}</td></tr>))}</tbody></table>
+  </details>
+</figure>

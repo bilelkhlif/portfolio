@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../i18n';
+---
+<Base lang="en" title="Lost in the atmosphere — Bilel Khlif" description="Page not found." path="" current="home">
+  <div class="page"><div class="wrap-narrow" style="padding-block:12vh 20vh">
+    <p class="kicker"><span class="dot"></span>404 · signal lost</p>
+    <h1 class="h-xl" style="margin:16px 0">This page scattered before it reached you.</h1>
+    <p class="lede">Cette page n’existe pas (ou plus). Try one of these:</p>
+    <div class="toc"><a class="btn btn--primary" href={href('')}>Home</a><a class="btn" href={href('research/')}>Research index</a><a class="btn" href={href('', 'fr')}>Accueil (FR)</a><a class="btn" href={href('research/', 'fr')}>Index (FR)</a></div>
+  </div></div>
+</Base>

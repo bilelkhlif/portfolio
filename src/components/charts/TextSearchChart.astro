@@ -1,0 +1,48 @@
+---
+import gb from '../../data/greenbench.json';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const groups = (gb as any)['text-search'].groups;
+const pts = groups.map((g: any) => ({ n: g.group.n_queries, scan: g.rows.find((r: any) => r.baseline), idx: g.rows.find((r: any) => !r.baseline) }));
+const W = 640, H = 300, L = 56, R = 120, T = 14, B = 40;
+const lx = (n: number) => L + ((Math.log10(n) - 0) / 2) * (W - L - R);
+const ymin = Math.log10(0.5), ymax = Math.log10(80);
+const ly = (v: number) => T + (1 - (Math.log10(v) - ymin) / (ymax - ymin)) * (H - T - B);
+const nf = (v: number, d = 1) => v.toLocaleString(fr ? 'fr-FR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+const line = (k: 'scan' | 'idx') => pts.map((p: any, i: number) => `${i ? 'L' : 'M'}${lx(p.n).toFixed(1)},${ly(p[k].energy.median).toFixed(1)}`).join(' ');
+// break-even by log-linear interpolation between 1 and 10 queries
+const a = pts[0], b = pts[1];
+const f = (k: 'scan' | 'idx', n: number) => { const t = Math.log10(n); return Math.log10(a[k].energy.median) + (Math.log10(b[k].energy.median) - Math.log10(a[k].energy.median)) * t; };
+let be = 1; for (let n = 1; n <= 10; n += 0.01) { if (f('scan', n) >= f('idx', n)) { be = n; break; } }
+const yTicks = [0.5, 1, 2, 5, 10, 20, 50];
+const names = { scan: fr ? 'Parcours complet (regex)' : 'Full scan (regex)', idx: fr ? 'Index inversé' : 'Inverted index' };
+---
+<figure class="chart viz" role="group" aria-labelledby="ts-cap">
+  <div class="legend"><span><i style="background:var(--series-2)"></i>{names.scan}</span><span><i style="background:var(--series-1)"></i>{names.idx}</span></div>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fr ? 'Énergie en fonction du nombre de requêtes, échelles logarithmiques' : 'Energy versus number of queries, log–log axes'}>
+    {yTicks.map((t) => (<g><line class="grid" x1={L} x2={W - R} y1={ly(t)} y2={ly(t)} /><text x={L - 8} y={ly(t) + 4} text-anchor="end">{nf(t, t < 1 ? 1 : 0)} J</text></g>))}
+    {pts.map((p: any) => (<text x={lx(p.n)} y={H - 16} text-anchor="middle">{p.n}</text>))}
+    <text x={(L + W - R) / 2} y={H - 1} text-anchor="middle">{fr ? 'nombre de requêtes (échelle log)' : 'number of queries (log scale)'}</text>
+    <line class="axis" x1={L} x2={W - R} y1={H - B} y2={H - B} />
+    <line x1={lx(be)} x2={lx(be)} y1={T} y2={H - B} stroke="var(--ink-3)" stroke-dasharray="3 4" />
+    <text x={lx(be) + 6} y={T + 12} class="val">{fr ? `seuil ≈ ${nf(be, 0)} requêtes` : `break-even ≈ ${nf(be, 0)} queries`}</text>
+    {(['scan', 'idx'] as const).map((k) => (
+      <g>
+        <path d={line(k)} fill="none" stroke={k === 'scan' ? 'var(--series-2)' : 'var(--series-1)'} stroke-width="2" />
+        {pts.map((p: any) => (
+          <g class="mark">
+            <title>{`${names[k]} · ${p.n} ${fr ? 'requête(s)' : 'quer' + (p.n > 1 ? 'ies' : 'y')}: ${nf(p[k].energy.median, 2)} J (IC/CI ${nf(p[k].energy.lo, 2)}–${nf(p[k].energy.hi, 2)})`}</title>
+            <line x1={lx(p.n)} x2={lx(p.n)} y1={ly(p[k].energy.lo)} y2={ly(p[k].energy.hi)} stroke="var(--ink-2)" stroke-width="1.5" />
+            <circle cx={lx(p.n)} cy={ly(p[k].energy.median)} r="5" fill={k === 'scan' ? 'var(--series-2)' : 'var(--series-1)'} stroke="var(--bg)" stroke-width="2" />
+          </g>
+        ))}
+        <text class="lbl" x={lx(100) + 12} y={ly(pts[2][k].energy.median) + 4}>{`${names[k]} · ${nf(pts[2][k].energy.median, 1)} J`}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption id="ts-cap">{fr
+    ? 'Le coût de construction de l’index (inclus) le rend plus cher pour une seule requête (+91 %), puis il est remboursé vers 3 requêtes ; à 100 requêtes, −96 % d’énergie (2,3 J contre 55,7 J). Médianes et IC 95 %.'
+    : 'Including its build cost, the index costs more for a single query (+91%) and pays back around 3 queries; at 100 queries it uses 96% less energy (2.3 J vs 55.7 J). Medians with 95% CIs.'}</figcaption>
+</figure>
