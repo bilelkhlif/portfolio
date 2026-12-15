@@ -424,3 +424,17 @@ html:not(.has-webgl) .lab .seg, html:not(.has-webgl) .lab .range { display: none
   .display { font-size: clamp(40px, 12vw, 64px); }
   .compare-meta { flex-wrap: wrap; }
 }
+/* without WebGL the long cinematic scroll ranges are not needed */
+html:not(.has-webgl) #orbit, html:not(.has-webgl) #ground, html:not(.has-webgl) #lab, html:not(.has-webgl) #contact { height: auto !important; min-height: 0 !important; }
+html:not(.has-webgl) .steps { gap: 8vh; padding-block: 6vh 10vh; }
+html:not(.has-webgl) #lab > .wrap, html:not(.has-webgl) #contact > .wrap { position: relative !important; min-height: 0 !important; padding-block: 8vh; }
+
+/* depth tags pinned to the 2.5-D scene */
+.depth-tags { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
+.depth-tags span { position: absolute; left: 0; top: 0; white-space: nowrap; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--ink); padding: 0 0 18px 0; will-change: transform; }
+.depth-tags span::before { content: ''; position: absolute; left: -4px; bottom: 0; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--sky); background: rgba(4,6,11,.6); box-shadow: 0 0 10px rgba(143,212,255,.7); }
+.depth-tags span::after { content: ''; position: absolute; left: 0; bottom: 8px; width: 1px; height: 10px; background: var(--sky); }
+.depth-tags b { font-weight: 500; color: var(--sky); margin-right: 6px; text-transform: uppercase; }
+.depth-tags i { font-style: normal; color: var(--ink-3); }
+.depth-tags span { background: none; }
+.depth-tags span > * , .depth-tags span { text-shadow: 0 1px 8px rgba(0,0,0,.9); }

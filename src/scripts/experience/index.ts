@@ -133,6 +133,13 @@ export function startExperience() {
   const out = q('[data-lab-out]');
   strength?.addEventListener('input', () => { photo.strength = +strength.value / 100; if (out) out.textContent = `${strength.value}%`; });
 
+  // ---- depth tags pinned to the reconstructed scene
+  const tags = Array.from(document.querySelectorAll<HTMLElement>('[data-depth-tags] [data-uv]')).map((el) => {
+    const [u, v, z] = el.dataset.uv!.split(',').map(Number);
+    return { el, u, v, z };
+  });
+  const tagRoot = q('[data-depth-tags]');
+
   // ---- loading
   let started = false;
   earth.load().then(() => {
@@ -201,6 +208,15 @@ export function startExperience() {
     if (needPhoto) {
       photo.update(dt, sm.q, sm.lab, px, py, aspect, reduced);
       renderer.setRenderTarget(rtB); renderer.render(photo.scene, photo.camera);
+    }
+    if (tagRoot) {
+      const op = needPhoto ? smooth(0.56, 0.62, sm.q) * (1 - smooth(0.9, 0.97, sm.q)) * (1 - sm.lab) * mixB : 0;
+      tagRoot.style.opacity = op.toFixed(3);
+      if (op > 0.001) for (const t of tags) {
+        const r = photo.project(t.u, t.v, t.z, W, H);
+        t.el.style.transform = `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0)`;
+        t.el.style.visibility = r.ok ? 'visible' : 'hidden';
+      }
     }
     renderBloom(needPhoto && mixB > 0.5 ? rtB : rtA);
     const cu = comp.m.uniforms;

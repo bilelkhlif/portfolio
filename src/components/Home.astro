@@ -32,6 +32,12 @@ const q = (gb as any).quality;
     <canvas id="stage" aria-hidden="true"></canvas>
     <div class="stage-fallback" aria-hidden="true"><img src={asset('media/earth-poster.webp')} alt="" width="1600" height="1000" /></div>
     <div class="stage-veil" aria-hidden="true"></div>
+    <div class="depth-tags" data-depth-tags aria-hidden="true">
+      <span data-uv="0.603,0.477,2.72"><b>{tr('subject', 'sujet')}</b> 2.7 m</span>
+      <span data-uv="0.593,0.654,9.06"><b>{tr('cockpit', 'cockpit')}</b> 9.1 m</span>
+      <span data-uv="0.466,0.793,13.7"><b>{tr('palm', 'palmier')}</b> 13.7 m</span>
+      <span data-uv="0.742,0.901,45"><b>{tr('sky', 'ciel')}</b> ≥ 45 m <i>{tr('(clamped)', '(borné)')}</i></span>
+    </div>
     <div class="hud" data-hud aria-hidden="true"><span data-hud-alt></span><span data-hud-pos></span><span data-hud-sun></span></div>
     <nav aria-label={tr('Chapters', 'Chapitres')}><ol class="rail">{rail.map(([h, l]) => <li><a href={h}>{l}</a></li>)}</ol></nav>
   </Fragment>

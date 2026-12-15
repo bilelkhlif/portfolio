@@ -81,6 +81,13 @@ export class PhotoScene {
     this.ready = true;
   }
 
+  /** Project a photo point (uv, true depth Z) to viewport pixels, following the current relief amount. */
+  project(u: number, v: number, Z: number, W: number, H: number) {
+    const z = ZFLAT + (Z - ZFLAT) * this.uniforms.uAmount.value;
+    const p = new THREE.Vector3((u - 0.5) * 2 * TAN_X * z, (v - 0.5) * 2 * TAN_Y * z, -z).project(this.camera);
+    return { x: (p.x * 0.5 + 0.5) * W, y: (1 - (p.y * 0.5 + 0.5)) * H, ok: p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 };
+  }
+
   /**
    * q: progress through the "ground truth" chapter (0..1); lab: 0..1 presence of the
    * atmospheric lab; px/py pointer in [-1,1]; aspect of the viewport.
@@ -98,8 +105,8 @@ export class PhotoScene {
       [0.16, { pitch: top(cMin) * 0.8, yaw: 0, fovMode: cMin, x: 0, y: 0, z: 0, amount: 0, offset: side }],
       [0.36, { pitch: Math.min(top(cMin + 0.06), 5.6), yaw: -1.4, fovMode: cMin + 0.06, x: -0.12, y: 0.03, z: -0.18, amount: 1, offset: side }],
       [0.52, { pitch: -Math.min(top(cMin + 0.12), 1.5), yaw: 1.4, fovMode: cMin + 0.12, x: 0.14, y: -0.02, z: -0.22, amount: 1, offset: side }],
-      [0.72, { pitch: 0, yaw: -3.2, fovMode: 1.1, x: 0.32, y: 0.08, z: 0.5, amount: 1, offset: side }],
-      [0.86, { pitch: 0, yaw: 3.0, fovMode: 1.1, x: -0.3, y: 0.04, z: 0.45, amount: 1, offset: side }],
+      [0.72, { pitch: 0, yaw: -3.2, fovMode: 1.1, x: 0.2, y: 0.06, z: 0.5, amount: 1, offset: side }],
+      [0.86, { pitch: 0, yaw: 3.0, fovMode: 1.1, x: -0.18, y: 0.03, z: 0.45, amount: 1, offset: side }],
       [1.00, { pitch: 0.3, yaw: -0.6, fovMode: 1.04, x: 0.06, y: 0.0, z: 0.15, amount: 1, offset: side }],
     ];
     let a = K[0], b = K[K.length - 1];
