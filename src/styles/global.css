@@ -133,7 +133,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 48px 0; }
 .stage-veil { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 80% at 50% 50%, transparent 40%, rgba(4,6,11,0.55) 100%); }
 .stage-fallback { position: fixed; inset: 0; z-index: 0; background: radial-gradient(80% 60% at 70% 40%, #0d1830 0%, var(--bg) 70%); }
 .stage-fallback img { position: absolute; right: -10vw; top: 50%; width: min(90vw, 1100px); transform: translateY(-50%); opacity: .9; }
-html.has-webgl .stage-fallback { display: none; }
+.stage-fallback { transition: opacity 1.2s var(--ease); }
+html.has-webgl.stage-ready .stage-fallback { opacity: 0; pointer-events: none; }
 .experience { position: relative; z-index: 2; }
 
 /* HUD */
@@ -393,7 +394,7 @@ html.js .rv.is-in { opacity: 1; transform: none; }
 }
 
 /* ---------- Additions: fallbacks, charts, tables ---------- */
-html.has-webgl .no-gl { display: none; }
+html.has-webgl.photo-ready .no-gl { display: none; }
 .no-gl { margin-top: 16px; }
 .viz { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; }
 .viz .mark:hover circle:not([fill='transparent']), .viz .mark:hover rect { filter: brightness(1.25); }

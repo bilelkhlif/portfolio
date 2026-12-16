@@ -142,12 +142,23 @@ export function startExperience() {
 
   // ---- loading
   let started = false;
-  earth.load().then(() => {
+  const root = document.documentElement;
+  let photoLoading: Promise<void> | null = null;
+  const loadPhoto = () => (photoLoading ??= photo.load().then(() => { root.classList.add('photo-ready'); }).catch(() => {}));
+  // if the reader scrolls toward the photograph before it is loaded, fetch it right away
+  const ground = q('#ground');
+  if (ground && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { loadPhoto(); io.disconnect(); } }, { rootMargin: '150% 0px' });
+    io.observe(ground);
+  }
+  earth.load().then(async () => {
     canvas.classList.add('is-ready');
+    root.classList.add('stage-ready');
     started = true;
-    const idle = (cb: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(cb, { timeout: 2500 }) : setTimeout(cb, 1200));
-    idle(() => photo.load().catch(() => {}));
-  }).catch(() => { document.documentElement.classList.remove('has-webgl'); });
+    setTimeout(() => { canvas.style.transition = 'opacity .35s linear'; }, 1600);
+    await loadPhoto();
+    await earth.upgrade();
+  }).catch(() => { root.classList.remove('has-webgl'); });
 
   addEventListener('resize', resize);
   new ResizeObserver(() => measure()).observe(document.body);

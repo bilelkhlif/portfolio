@@ -90,6 +90,7 @@ export class EarthScene {
     }, undefined, rej));
   }
 
+  /** Fast first frame: 1K maps (~200 KB). */
   async load() {
     const first = 1024;
     const [day, night, clouds] = await Promise.all([
@@ -98,15 +99,20 @@ export class EarthScene {
     this.apply(day, night, clouds);
     this.ready = true;
     this.loadStars();
-    const target = this.tier === 2 ? 4096 : this.tier === 1 ? 2048 : 1024;
-    if (target > first) {
-      const steps = target === 4096 ? [2048, 4096] : [2048];
-      for (const r of steps) {
-        try {
-          const [d2, n2, c2] = await Promise.all([this.tex(`${BASE}/textures/earth/day-${r}.webp`), this.tex(`${BASE}/textures/earth/lights-${r}.webp`), this.tex(`${BASE}/textures/earth/clouds-${r}.webp`)]);
-          this.apply(d2, n2, c2);
-        } catch { break; }
-      }
+  }
+
+  /** Progressive sharpening, capped by GPU tier and by the measured network. */
+  async upgrade() {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; downlink?: number; effectiveType?: string } }).connection;
+    let target = this.tier === 2 ? 4096 : this.tier === 1 ? 2048 : 1024;
+    if (conn?.saveData || /(^|-)2g|slow-2g/.test(conn?.effectiveType ?? '')) target = 1024;
+    else if (conn?.downlink !== undefined && conn.downlink < 3) target = Math.min(target, 2048);
+    const steps = [2048, 4096].filter((r) => r <= target);
+    for (const r of steps) {
+      try {
+        const [d2, n2, c2] = await Promise.all([this.tex(`${BASE}/textures/earth/day-${r}.webp`), this.tex(`${BASE}/textures/earth/lights-${r}.webp`), this.tex(`${BASE}/textures/earth/clouds-${r}.webp`)]);
+        this.apply(d2, n2, c2);
+      } catch { break; }
     }
   }
 
