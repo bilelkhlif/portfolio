@@ -100,7 +100,17 @@ export function initThermal(root: HTMLElement) {
       ['structural (concrete)', 0.15, 1.4, 2300, 880], ['interior gypsum', 0.015, 0.17, 800, 1090],
     ];
     seq++;
-    if (worker) { pending.clear(); pending.set(seq, layers); worker.postMessage({ id: seq, layers }); return; }
+    if (worker) {
+      pending.clear(); pending.set(seq, layers); worker.postMessage({ id: seq, layers });
+      // a worker that never answers (blocked or slow-loading script) must not leave the demo empty
+      const id = seq;
+      window.setTimeout(() => {
+        if (seq !== id || !pending.has(id)) return;
+        pending.delete(id); worker = null;
+        const t0 = performance.now(); show(simulate(layers), performance.now() - t0, layers);
+      }, 4000);
+      return;
+    }
     const t0 = performance.now();
     const r = simulate(layers);
     show(r, performance.now() - t0, layers);
