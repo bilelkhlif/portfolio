@@ -81,7 +81,10 @@ test.describe('immersive home page', () => {
     await page.goto('#blur-uav');
     const cmp = page.locator('#blur-uav [data-compare]').first();
     await cmp.scrollIntoViewIfNeeded();
-    await expect.poll(async () => cmp.evaluate((el) => el.classList.contains('is-ready') || el.classList.contains('is-failed')), { timeout: 30_000 }).toBe(true);
+    const settled = () => cmp.evaluate((el) => el.classList.contains('is-ready') || el.classList.contains('is-failed'));
+    // autoplay may be refused (iOS low-power mode, busy devices): the poster stays and "Play" must work
+    try { await expect.poll(settled, { timeout: 12_000 }).toBe(true); }
+    catch { await page.locator('#blur-uav [data-compare-toggle]').first().click(); await expect.poll(settled, { timeout: 30_000 }).toBe(true); }
     expect(await cmp.evaluate((el) => el.classList.contains('is-failed'))).toBe(false);
     info.annotations.push({ type: 'video format', description: (await cmp.getAttribute('data-format')) ?? '' });
     const range = cmp.locator('input[type=range]');

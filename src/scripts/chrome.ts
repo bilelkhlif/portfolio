@@ -100,7 +100,7 @@ function initCompares() {
     const playBoth = () => {
       if (!a || !b) return;
       // autoplay may be refused (iOS low-power mode, data saver): keep the poster and offer "Play"
-      Promise.all([a.play(), b.play()]).catch(() => { a.pause(); b.pause(); label(); });
+      Promise.all([a.play(), b.play()]).then(label).catch(() => { if (a.paused || b.paused) { a.pause(); b.pause(); } label(); });
     };
     const load = async () => {
       if (el.dataset.loaded) return;
@@ -110,6 +110,7 @@ function initCompares() {
       vids.forEach((v) => {
         const src = (fmt === 'webm' && v.dataset.srcWebm) || v.dataset.src; if (!src) return;
         v.addEventListener('error', fail, { once: true });
+        v.preload = 'auto';            // iOS loads nothing for preload="none" until playback is requested
         v.src = src; v.load();
       });
       if (!a || !b) return;
@@ -139,10 +140,9 @@ function initCompares() {
     addEventListener('pointerup', () => { dragging = false; });
     addEventListener('pointercancel', () => { dragging = false; });
 
-    btn?.addEventListener('click', () => {
-      load();
+    btn?.addEventListener('click', async () => {
       if (a && !a.paused) { wantPlay = false; a.pause(); b?.pause(); }
-      else { wantPlay = true; playBoth(); }
+      else { wantPlay = true; await load(); playBoth(); }
       label();
     });
     label();
@@ -151,11 +151,11 @@ function initCompares() {
       new IntersectionObserver((entries) => {
         for (const e of entries) {
           inView = e.isIntersecting;
-          if (inView) { load(); if (wantPlay && el.classList.contains('is-ready')) playBoth(); }
+          if (inView) load().then(() => { if (wantPlay && inView) playBoth(); });
           else vids.forEach((v) => v.pause());
         }
       }, { rootMargin: '300px 0px' }).observe(el);
-    } else { inView = true; load(); }
+    } else { inView = true; load().then(() => { if (wantPlay) playBoth(); }); }
   });
 }
 

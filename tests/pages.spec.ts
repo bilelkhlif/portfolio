@@ -22,6 +22,17 @@ for (const path of PAGES) {
   });
 }
 
+test('every rendered image decodes', async ({ page }) => {
+  for (const path of ['', 'research/', 'projects/greenbench/', 'projects/visual-odometry/']) {
+    await page.goto(path);
+    // bring lazy images in, then wait for all of them
+    await page.evaluate(async () => { document.querySelectorAll('img[loading="lazy"]').forEach((i) => ((i as HTMLImageElement).loading = 'eager')); });
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 30_000 });
+    const broken = await page.evaluate(() => [...document.images].filter((i) => i.naturalWidth === 0 && getComputedStyle(i).display !== 'none').map((i) => i.src));
+    expect(broken, path).toEqual([]);
+  }
+});
+
 test('unknown routes return the custom 404 page', async ({ page }) => {
   const res = await page.goto('does-not-exist/');
   expect(res?.status()).toBe(404);

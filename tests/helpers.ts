@@ -8,6 +8,9 @@ export function watch(page: Page) {
     if (m.type() !== 'error') return;
     const t = m.text();
     if (/Failed to load resource.*(ERR_ABORTED|NS_BINDING_ABORTED)/i.test(t)) return;
+    // Firefox reports images whose download was interrupted by a navigation as "corrupt or truncated";
+    // image integrity is asserted separately (every rendered image must decode)
+    if (/Image corrupt or truncated/i.test(t)) return;
     problems.push(`console: ${t.slice(0, 240)}`);
   });
   page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('does-not-exist')) problems.push(`http ${r.status()}: ${r.url()}`); });
