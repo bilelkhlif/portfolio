@@ -443,3 +443,11 @@ html:not(.has-webgl) #lab > .wrap, html:not(.has-webgl) #contact > .wrap { posit
 .heat-legend { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 10px; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-bottom: 8px; }
 .heat-legend i { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #338ced, #38383c 50%, #e76624); grid-column: 2; }
 .heat-legend span:first-child { grid-column: 1; }
+@media (max-width: 720px) {
+  #lab > .wrap { top: calc(var(--nav-h) + 8px) !important; padding-block: 0 !important; }
+  .lab { padding: 16px 16px 14px; gap: 10px; background: rgba(6, 9, 16, 0.72); }
+  .lab h2 { font-size: 21px; }
+  .lab .eq, .lab > p.small { display: none; }
+  .lab .seg button { padding: 6px 11px; font-size: 13px; }
+  .lab [data-lab-desc] p { font-size: 12.5px; line-height: 1.45; }
+}

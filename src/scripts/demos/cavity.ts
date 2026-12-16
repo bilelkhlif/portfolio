@@ -95,9 +95,12 @@ export function initCavity(root: HTMLElement) {
 
   function draw() {
     const W = canvas.width, H = canvas.height;
+    // normalise by the interior maximum (the lid row would otherwise saturate the scale)
+    let vmax = 1e-6;
+    for (let j = 1; j < ny - 2; j++) for (let i = 1; i < nx - 1; i++) { const k = I(j, i); vmax = Math.max(vmax, Math.hypot(u[k], v[k])); }
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const k = I(j, i); const s = Math.hypot(u[k], v[k]);
-      const [r, g, bb] = colormap(Math.pow(s, 0.6));
+      const k = I(j, i); const s = Math.min(1, Math.hypot(u[k], v[k]) / vmax);
+      const [r, g, bb] = colormap(Math.pow(s, 0.75));
       const o = ((ny - 1 - j) * nx + i) * 4; // flip: lid at the top
       img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = bb; img.data[o + 3] = 255;
     }
