@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { EarthScene, type Tier } from './earth';
+import { EarthScene, type Tier, type Composition } from './earth';
 import { PhotoScene } from './photo';
 import { quadVert, brightFrag, blurFrag, compositeFrag } from './shaders';
 
@@ -141,7 +141,62 @@ export async function startExperience() {
       const r = el.getBoundingClientRect();
       box[k] = [r.top + scrollY, r.height];
     });
+    measureLayout();
   }
+  // ---- text-aware composition: where the copy is, the scenes are not
+  // measured from the actual rendered text (line boxes, not containers), on resize, font load and reflow
+  const layout = { portrait: false, heroRight: 0, heroBottomDoc: 0, stepsRight: 0, groundRight: 0, labRight: 0, contactRight: 0, contactBottomDoc: 0, gap: 32,
+    stepBoxes: [] as { top: number; bottom: number; right: number }[], cardBoxes: [] as { top: number; bottom: number }[] };
+  const textRight = (els: Element[], boxes = false) => {
+    let r = 0;
+    for (const el of els) {
+      if (!(el as HTMLElement).offsetParent && getComputedStyle(el).position !== 'fixed') continue;
+      if (boxes) { const b = el.getBoundingClientRect(); if (b.width) r = Math.max(r, b.right); continue; }
+      const rg = document.createRange(); rg.selectNodeContents(el);
+      for (const rr of Array.from(rg.getClientRects())) if (rr.width) r = Math.max(r, rr.right);
+    }
+    return r;
+  };
+  const bottomDoc = (els: Element[]) => els.reduce((m, el) => { const b = el.getBoundingClientRect(); return b.height ? Math.max(m, b.bottom + scrollY) : m; }, 0);
+  function measureLayout() {
+    const qa = (sel: string) => Array.from(document.querySelectorAll(sel));
+    layout.portrait = innerWidth / innerHeight < 0.9;
+    layout.gap = Math.max(28, innerWidth * 0.028);
+    const heroText = qa('.hero__inner > .kicker, .hero__inner > h1, .hero__inner > .lede, .hero__inner > .small');
+    const heroBtns = qa('.hero__ctas .btn');
+    layout.heroRight = Math.max(textRight(heroText), textRight(heroBtns, true));
+    layout.heroBottomDoc = bottomDoc([...heroText, ...heroBtns]);
+    layout.stepsRight = textRight(qa('.steps--orbit .panel'), true);
+    layout.cardBoxes = qa('.experience .panel').map((el) => { const b = el.getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY }; });
+    layout.stepBoxes = qa('.steps--orbit .panel').map((el) => { const b = el.getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY, right: b.right }; });
+    layout.groundRight = textRight(qa('.steps--ground .panel'), true);
+    layout.labRight = textRight(qa('#lab .panel'), true);
+    layout.contactRight = textRight(qa('#contact .panel'), true);
+    layout.contactBottomDoc = bottomDoc(qa('#contact .panel'));
+  }
+  // the reserved text column follows what is actually on screen (smoothed so the globe glides, never jumps)
+  let edgeSmooth = -1;
+  const compFor = (phase: 'descent' | 'ascent', dt = 1): Composition => {
+    if (layout.portrait) {
+      const textBottom = (phase === 'descent' ? layout.heroBottomDoc : layout.contactBottomDoc) - scrollY;
+      // the planet rises as the copy scrolls away; on short screens it waits below the fold
+      return { layout: 'bottom', edge: Math.max(VH * 0.36, textBottom + layout.gap) };
+    }
+    let right: number;
+    if (phase === 'ascent') right = layout.contactRight;
+    else {
+      const heroVisible = layout.heroBottomDoc - scrollY > 0;
+      right = heroVisible ? layout.heroRight : 0;
+      for (const b of layout.stepBoxes) if (b.bottom - scrollY > 0 && b.top - scrollY < VH) right = Math.max(right, b.right);
+      // panels have their own background: if they leave no room, the planet may pass behind them
+      if (innerWidth - right - layout.gap < innerWidth * 0.2) right = heroVisible ? layout.heroRight : innerWidth * 0.55;
+      if (!right) right = layout.heroRight;
+    }
+    const target = right + layout.gap;
+    edgeSmooth = edgeSmooth < 0 ? target : edgeSmooth + (target - edgeSmooth) * (1 - Math.exp(-dt * 5));
+    return { layout: 'side', edge: edgeSmooth };
+  };
+
   const prog = (k: keyof typeof els) => { const [t, h] = box[k]; return clamp01((scrollY - t) / Math.max(1, h - VH)); };
   const enter = (k: keyof typeof els) => clamp01((scrollY + VH - box[k][0]) / VH);
   const exit = (k: keyof typeof els) => clamp01((scrollY + VH - (box[k][0] + box[k][1])) / VH);
@@ -209,7 +264,8 @@ export async function startExperience() {
   }
   earth.load().then(async () => {
     // compile the Earth programs before revealing the canvas (parallel compile where supported)
-    earth.update(0, 0, 'descent', 0, 0, innerWidth / innerHeight, reduced);
+    measureLayout();
+    earth.update(0, 0, 'descent', 0, 0, innerWidth, innerHeight, compFor('descent'), reduced);
     try { await (renderer as any).compileAsync?.(earth.scene, earth.camera); } catch { /* first draw compiles */ }
     canvas.classList.add('is-ready');
     root.classList.add('stage-ready');
@@ -222,6 +278,9 @@ export async function startExperience() {
   addEventListener('resize', onResize);
   addEventListener('orientationchange', () => window.setTimeout(() => resize(true), 250));
   new ResizeObserver(() => measure()).observe(document.body);
+  document.fonts?.ready.then(() => measure());
+  const stageInfo = { scene: 'none', veil: 0, frames: 0, resting: false };
+  (window as any).__stage = { earth, layout, info: stageInfo, get photo() { return photo; } };   // inspection hook for visual tests
   resize(true);
 
   // ---- WebGL context loss: show the stills, resume when the context comes back
@@ -272,8 +331,12 @@ export async function startExperience() {
     // between the lab and the ascent the stage rests behind the content
     const veil = midFlow ? smooth(0.25, 0.85, labOut) : inAscent ? 1 - smooth(0.0, 0.55, aIn) : 0;
     canvas.style.opacity = String(1 - 0.9 * veil);
-    if (hud.root) hud.root.style.opacity = String(Math.max(0, 1 - veil * 1.6));
-    if (veil > 0.995) { restFrames++; if (restFrames > 3) { acc = 0; frames = 0; return; } } else restFrames = 0;
+    // the HUD yields whenever the hero copy reaches the bottom strip it occupies
+    const strip = scrollY + VH - 64;
+    const heroLow = !layout.portrait && (layout.heroBottomDoc - scrollY > VH - 64 || layout.cardBoxes.some((b) => b.bottom > strip && b.top < scrollY + VH));
+    if (hud.root) hud.root.style.opacity = heroLow ? '0' : String(Math.max(0, 1 - veil * 1.6));
+    if (veil > 0.995) { restFrames++; if (restFrames > 3) { acc = 0; frames = 0; stageInfo.resting = true; return; } } else restFrames = 0;
+    stageInfo.resting = false; stageInfo.frames++;
     const dim = 0;
 
     const aspect = W / H;
@@ -282,13 +345,17 @@ export async function startExperience() {
     const flashing = flash > 0.05;
     const dip = flashing ? 0 : 1 - Math.min(1, Math.abs(mixB - 0.5) * 4);   // dip to black around a switch
     const needPhoto = showPhoto;
+    stageInfo.scene = showPhoto ? 'photo' : earth.ready ? 'earth' : 'none';
+    stageInfo.veil = veil;
     if (showPhoto && photo) {
-      photo.update(dt, sm.q, sm.lab, px, py, aspect, reduced);
+      // keep the photograph clear of the text column (desktop); portrait layouts put panels over it
+      const safeLeft = layout.portrait ? 0 : (sm.lab > 0.5 ? layout.labRight : layout.groundRight) + layout.gap;
+      photo.update(dt, sm.q, sm.lab, px, py, aspect, reduced, safeLeft, W, H);
       renderer.setRenderTarget(rtA); renderer.render(photo.scene, photo.camera);
     } else if (earth.ready) {
-      if (inAscent) earth.update(dt, 1 - smooth(0.0, 0.95, aP * 1.15 + aIn * 0.2), 'ascent', px, py, aspect, reduced);
-      else if (midFlow) earth.update(dt, 0.9, 'ascent', px, py, aspect, reduced);
-      else earth.update(dt, sm.dP, 'descent', px, py, aspect, reduced);
+      if (inAscent) earth.update(dt, 1 - smooth(0.0, 0.95, aP * 1.15 + aIn * 0.2), 'ascent', px, py, W, H, compFor('ascent', dt), reduced);
+      else if (midFlow) earth.update(dt, 0.9, 'ascent', px, py, W, H, compFor('ascent'), reduced);
+      else earth.update(dt, sm.dP, 'descent', px, py, W, H, compFor('descent', dt), reduced);
       renderer.setRenderTarget(rtA); renderer.render(earth.scene, earth.camera);
     }
     if (tagRoot) {

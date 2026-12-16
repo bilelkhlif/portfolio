@@ -162,7 +162,7 @@ html.has-webgl.stage-ready .stage-fallback { opacity: 0; pointer-events: none; }
 .chapter__num { font-family: var(--mono); font-size: 12px; letter-spacing: .16em; color: var(--sun); text-transform: uppercase; }
 .scene { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; }
 .scene--tall { min-height: 160vh; align-items: flex-start; }
-.panel { position: relative; max-width: 560px; padding: 30px 32px; border-radius: var(--radius); background: rgba(6, 9, 16, 0.62); border: 1px solid var(--line); backdrop-filter: blur(10px) saturate(1.1); -webkit-backdrop-filter: blur(10px) saturate(1.1); }
+.panel { position: relative; max-width: 560px; padding: 30px 32px; border-radius: var(--radius); background: rgba(6, 9, 16, 0.76); border: 1px solid var(--line); backdrop-filter: blur(10px) saturate(1.1); -webkit-backdrop-filter: blur(10px) saturate(1.1); }
 .panel--ghost { background: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding-inline: 0; }
 .panel h2, .panel h3 { margin-bottom: 14px; }
 .panel p:last-child { margin-bottom: 0; }
@@ -516,9 +516,9 @@ html.stage-compact .steps--orbit, html.stage-compact .steps--ground { gap: 6vh; 
 @media (max-width: 380px) { .hero .kicker { font-size: 10.5px; letter-spacing: .1em; } .hero__ctas .btn { padding: 10px 16px; font-size: 14px; } }
 @media (max-height: 500px) and (orientation: landscape) {
   .hero { justify-content: flex-start; padding-top: calc(var(--nav-h) + 10px); }
-  .hero::before { background: linear-gradient(90deg, rgba(4,6,11,0.55) 0%, rgba(4,6,11,0.72) 50%, rgba(4,6,11,0.78) 85%, rgba(4,6,11,0.5) 100%); }
+  .hero::before { background: linear-gradient(90deg, rgba(4,6,11,0.6) 0%, rgba(4,6,11,0.5) 55%, transparent 74%); }
   .hero .lede, .hero .small { text-shadow: 0 1px 10px rgba(0,0,0,.9); }
-  .hero__inner { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 28px; align-items: start; max-width: none; }
+  .hero__inner { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 24px; align-items: start; max-width: calc(100vw - 27vw - var(--gutter)); margin: 0; }
   .hero__inner > .kicker { grid-column: 1 / -1; grid-row: 1; }
   .kicker__inst { display: none; }
   .hero__inner > h1 { grid-column: 1; grid-row: 2 / span 3; margin: 4px 0 0; }
@@ -545,3 +545,31 @@ img { height: auto; }
 .stage-fallback img { height: auto; }
 @media (max-aspect-ratio: 9/10) { .stage-fallback img { width: 150vw; max-width: none; right: -25vw; top: 64%; } }
 html.cv-off .flow { content-visibility: visible; }
+
+/* portrait screens: a vertical composition — copy at the top, the planet rising underneath */
+@media (max-aspect-ratio: 9/10) {
+  .hero { justify-content: flex-start; padding-top: calc(var(--nav-h) + 5svh); }
+  .hero::before { background: linear-gradient(to bottom, rgba(4,6,11,0.35), rgba(4,6,11,0) 70%); }
+  .hero__scroll { display: none; }
+}
+@media (max-aspect-ratio: 9/10) and (min-width: 600px) {
+  .hero .display { font-size: clamp(56px, 9vw, 88px); }
+}
+
+/* the scroll cue sits in the text flow (never between the copy and the planet) */
+.hero__scroll { position: static; transform: none; margin-top: 30px; align-items: flex-start; flex-direction: row; gap: 12px; }
+.hero__scroll i { width: 44px; height: 1px; background: linear-gradient(90deg, var(--ink-3), transparent); transform-origin: left; animation-name: dripx; }
+@keyframes dripx { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@media (max-height: 760px) { .hero__scroll { display: none; } }
+/* the HUD is decorative: under the panels, hidden on portrait screens */
+.hud { z-index: 1; }
+@media (max-aspect-ratio: 9/10) { .hud { display: none; } }
+/* phones: the institution moves to its own line instead of wrapping behind a stray separator */
+@media (max-width: 600px) { .hero .kicker__inst { flex-basis: 100%; } .hero .kicker__inst > span:first-child { display: none; } }
+
+/* contact: pin the stage only when the whole card fits on screen */
+@media (max-height: 860px) and (min-width: 721px) {
+  #contact { min-height: 140vh !important; }
+  .contact-stage { position: relative; min-height: 0; padding-block: calc(var(--nav-h) + 40px) 60px; }
+  .contact__list a { padding: 12px 4px; font-size: 16px; }
+}

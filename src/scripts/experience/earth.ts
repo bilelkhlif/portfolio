@@ -7,6 +7,7 @@ const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const R_ATM = 1.03;
 
 export type Tier = 0 | 1 | 2;
+export interface Composition { layout: 'side' | 'bottom'; edge: number }
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -29,6 +30,8 @@ export class EarthScene {
   private time = 0;
   private drift = 0;
   private intro = 0;
+  /** last on-screen disk (px) — used by tests and the layout guard */
+  lastDisk = { cx: 0, cy: 0, r: 0 };
 
   constructor(private renderer: THREE.WebGLRenderer, private tier: Tier) {
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.001, 200);
@@ -155,10 +158,13 @@ export class EarthScene {
   }
 
   /**
-   * p: 0..1 descent progress (orbit -> top of atmosphere); mode 'ascent' plays the reverse
-   * framing on the other side of the screen. px/py: smoothed pointer in [-1,1].
+   * Layout-aware framing. `comp` describes where text lives on screen:
+   *  - side:   text column on the left; the globe's left edge is locked at comp.edge (px from the left)
+   *  - bottom: text on top (portrait); the globe's top edge is locked at comp.edge (px from the top)
+   * p: 0..1 progress (descent: orbit -> ground; ascent: 1 = low -> 0 = high orbit).
+   * The globe is placed with a lens shift (setViewOffset), so it stays a perfect circle wherever it sits.
    */
-  update(dt: number, p: number, mode: 'descent' | 'ascent', px: number, py: number, aspect: number, reduced: boolean) {
+  update(dt: number, p: number, mode: 'descent' | 'ascent', px: number, py: number, W: number, H: number, comp: Composition, reduced: boolean) {
     this.time += dt;
     if (!reduced) this.drift += dt;
     this.intro = reduced ? 99 : this.intro + dt;
@@ -167,48 +173,69 @@ export class EarthScene {
     this.starMat.uniforms.uTwinkle.value = reduced ? 0 : 1;
     this.cloudMat.uniforms.uCloudShift.value = this.earthMat.uniforms.uCloudShift.value = (this.drift * 0.00012) % 1;
 
-    const e = easeInOut(clamp01(p));
-    const narrow = aspect < 0.9;
-    // sub-satellite point drifts from the central Mediterranean to Tunisia
+    const bottom = comp.layout === 'bottom';
+    // phases: rest (hero text on screen) -> approach (edge-locked growth) -> dive (tilt to the horizon)
+    const pA = mode === 'descent' ? smooth(0.3, 0.86, p) : clamp01(p);
+    const k = mode === 'descent' ? smooth(0.86, 0.995, p) : 0;
+    const eA = easeInOut(pA);
+
+    // sub-satellite point drifts from the central Mediterranean to Tunisia during the approach
     const lat0 = mode === 'descent' ? 26 : 30, lon0 = mode === 'descent' ? 18 + this.drift * 0.15 : 22 + this.drift * 0.12;
     const lat1 = 36.6, lon1 = 10.4;
-    const swing = mode === 'descent' ? (1 - ie) * (1 - e) : 0;
-    const lat = lat0 + (lat1 - lat0) * e - swing * 8;
-    const lon = lon0 + (lon1 - lon0) * e + swing * 38;
-    const alt0 = narrow ? 3.4 : 2.75, alt1 = 0.011;
-    const alt = alt0 * Math.pow(alt1 / alt0, Math.pow(e, 1.15)) * (1 + swing * 1.4);
+    const swing = mode === 'descent' ? (1 - ie) * (1 - eA) : 0;
+    const lat = lat0 + (lat1 - lat0) * eA - swing * 8;
+    const lon = lon0 + (lon1 - lon0) * eA + swing * 38;
+
+    // focal length in px; the rest radius comes from the free space next to / below the text
+    const fov = (bottom ? 40 : 30) + (bottom ? 6 : 18) * k;
+    const f = (H / 2) / Math.tan((fov * Math.PI) / 360);
+    const free = Math.max(0, bottom ? H - comp.edge : W - comp.edge);
+    let r0: number;
+    if (bottom) r0 = Math.max(W * 0.62, Math.min(W * 0.95, free * 0.9));
+    else {
+      r0 = Math.min(H * 0.44, free * 0.6);
+      if (r0 < H * 0.3) r0 = H * 0.45;        // cramped: a large limb on the edge instead of a tiny globe
+    }
+    const alt0 = 1 / Math.sin(Math.atan(r0 / f)) - 1;
+    // descent: down to ~100 km before the dive; ascent: start from ~750 km (surface detail, no limb glare)
+    const altA = mode === 'descent' ? 0.016 : 0.12;
+    let alt = alt0 * Math.pow(altA / alt0, Math.pow(eA, 1.1));
+    if (k > 0) alt = altA * Math.pow(0.011 / altA, k);
+    alt *= 1 + swing * 0.9;                     // intro: arrive from further out, never toward the text
+    const rNow = f * Math.tan(Math.asin(1 / (1 + alt)));
+
     const S = new THREE.Vector3(); dirLatLon(lat, lon, this.tmp); S.set(this.tmp.x, this.tmp.y, this.tmp.z);
     const cam = this.camera;
     cam.position.copy(S).multiplyScalar(1 + alt);
 
-    // forward: toward Earth's centre high up; toward the sunward horizon low down
+    // forward: toward Earth's centre; toward the sunward horizon during the dive
     const down = S.clone().negate();
     const sunT = this.sun.clone().sub(S.clone().multiplyScalar(this.sun.dot(S)));
     if (sunT.lengthSq() < 1e-6) sunT.set(0, 1, 0);
     sunT.normalize();
-    const k = smooth(0.42, 0.97, p);
     const fwd = down.clone().lerp(sunT.clone().addScaledVector(down, 0.06), k).normalize();
-    // pointer parallax
+    // gentle pointer parallax (kept small so the globe never drifts into the text margin)
     const right = new THREE.Vector3().crossVectors(fwd, S).normalize();
     const upv = new THREE.Vector3().crossVectors(right, fwd).normalize();
-    fwd.addScaledVector(right, px * 0.035).addScaledVector(upv, -py * 0.025).normalize();
+    fwd.addScaledVector(right, px * 0.006).addScaledVector(upv, -py * 0.004).normalize();
     const up = new THREE.Vector3(0, 1, 0).lerp(S, k).normalize();
     cam.up.copy(up);
     cam.lookAt(cam.position.clone().add(fwd));
 
-    cam.fov = narrow ? 44 : 32 + 18 * k;
-    cam.aspect = aspect;
+    // screen-space placement: lens shift puts the disk's edge exactly at comp.edge
+    const cx = bottom ? W / 2 : comp.edge + rNow;
+    const cy = bottom ? comp.edge + rNow : H * 0.52;
+    const offX = (W / 2 - cx) * (1 - k), offY = (H / 2 - cy) * (1 - k);
+    cam.fov = fov;
+    cam.aspect = W / H;
     cam.near = Math.max(0.0005, alt * 0.2);
     cam.far = 200;
-    // place the globe to the right of the hero text (or left during the ascent)
-    const off = (1 - k) * (narrow ? 0 : mode === 'descent' ? -0.3 : 0.26);
-    const offY = narrow ? (1 - k) * 0.24 : 0;
-    const w = 1000, h = w / aspect;
-    cam.setViewOffset(w, h, off * w, offY * h, w, h);
+    cam.setViewOffset(W, H, offX, offY, W, H);
     cam.updateProjectionMatrix();
 
     this.atmoMat.uniforms.uIntensity.value = 1.0 + 0.4 * k;
-    this.starMat.uniforms.uFade.value = 1 - smooth(0.6, 0.95, p) * 0.9;
+    this.starMat.uniforms.uFade.value = 1 - k * 0.9;
     this.hud.altKm = alt * 6371; this.hud.lat = lat; this.hud.lon = lon;
+    this.lastDisk = { cx: W / 2 - offX, cy: H / 2 - offY, r: rNow };
   }
 }

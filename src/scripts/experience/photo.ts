@@ -24,7 +24,8 @@ export class PhotoScene {
   ready = false;
   mode = 1;          // 0 none, 1 dust, 2 heat shimmer, 3 rain, 4 motion blur
   strength = 0.55;
-  hud = { amount: 0 };
+  hud = { amount: 0, left: 0 };
+  bounds = { left: 0, right: 0, top: 0, bottom: 0 };
   private mats: THREE.ShaderMaterial[] = [];
   private time = 0;
   private uniforms: Record<string, THREE.IUniform>;
@@ -79,7 +80,7 @@ export class PhotoScene {
 
   /** Project a photo point (uv, true depth Z) to viewport pixels, following the current relief amount. */
   project(u: number, v: number, Z: number, W: number, H: number) {
-    const z = ZFLAT + (Z - ZFLAT) * this.uniforms.uAmount.value;
+    const z = Z === ZFLAT ? ZFLAT : ZFLAT + (Z - ZFLAT) * this.uniforms.uAmount.value;
     const p = new THREE.Vector3((u - 0.5) * 2 * TAN_X * z, (v - 0.5) * 2 * TAN_Y * z, -z).project(this.camera);
     return { x: (p.x * 0.5 + 0.5) * W, y: (1 - (p.y * 0.5 + 0.5)) * H, ok: p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 };
   }
@@ -88,7 +89,7 @@ export class PhotoScene {
    * q: progress through the "ground truth" chapter (0..1); lab: 0..1 presence of the
    * atmospheric lab; px/py pointer in [-1,1]; aspect of the viewport.
    */
-  update(dt: number, q: number, lab: number, px: number, py: number, aspect: number, reduced: boolean) {
+  update(dt: number, q: number, lab: number, px: number, py: number, aspect: number, reduced: boolean, safeLeft = 0, W = 1000, H = 1000) {
     this.time += dt;
     const narrow = aspect < 0.9;
     // framing by vertical coverage c of the photograph (c = 1: full height); never upscale much
@@ -124,11 +125,37 @@ export class PhotoScene {
     const target = new THREE.Vector3(0, 0, 0).addScaledVector(dir, -pivotZ);
     target.x += (P.x * m) * 0.35;
     cam.lookAt(target);
-    cam.fov = fovOf(P.fovMode);
-    cam.aspect = aspect;
-    const w = 1000, h = w / aspect;
-    cam.setViewOffset(w, h, -P.offset * w, 0, w, h);
-    cam.updateProjectionMatrix();
+    // fit the photograph into the free area right of the text column (desktop), centred, never under the copy
+    const margin = Math.max(16, W * 0.02);
+    let c = P.fovMode;
+    let cx = W / 2;
+    if (safeLeft > 0) {
+      const avail = Math.max(80, W - safeLeft - margin);
+      c = Math.max(c, Math.min(2.4, (H * PHOTO_ASPECT) / (avail * 0.96)));   // zoom out until it fits
+      cx = safeLeft + avail / 2;
+    }
+    cam.fov = fovOf(c);
+    cam.aspect = W / H;
+    const place = (shift: number) => { cam.setViewOffset(W, H, W / 2 - shift, 0, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
+    place(cx);
+    if (safeLeft > 0) {
+      // perspective and yaw skew the slab: measure its projected corners, zoom out if it is wider than
+      // the free area, then slide it so it sits inside [safeLeft, W - margin]
+      const bounds = () => { const xs = [0, 1].flatMap((u) => [0, 0.5, 1].map((v) => this.project(u, v, ZFLAT, W, H).x)); return [Math.min(...xs), Math.max(...xs)]; };
+      const avail = Math.max(80, W - margin - safeLeft);
+      let [minX, maxX] = bounds();
+      if (maxX - minX > avail) { c *= ((maxX - minX) / avail) * 1.03; cam.fov = fovOf(c); place(cx); [minX, maxX] = bounds(); }
+      let dx = 0;
+      if (minX < safeLeft) dx = safeLeft - minX;
+      else if (maxX > W - margin) dx = (W - margin) - maxX;
+      if (dx) place(cx + dx);
+    }
+    this.hud.left = safeLeft;
+    // on-screen bounds of the slab (exposed for layout checks)
+    {
+      const pts = [0, 1].flatMap((u) => [0, 0.5, 1].map((v) => this.project(u, v, ZFLAT, W, H)));
+      this.bounds = { left: Math.min(...pts.map((p) => p.x)), right: Math.max(...pts.map((p) => p.x)), top: Math.min(...pts.map((p) => p.y)), bottom: Math.max(...pts.map((p) => p.y)) };
+    }
 
     const U = this.uniforms;
     U.uTime.value = this.time;
