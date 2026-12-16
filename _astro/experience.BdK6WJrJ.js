@@ -4443,11 +4443,11 @@ void main(){
       float lz = k == 0 ? 1.6 : (k == 1 ? 4.0 : 11.0);
       if (Z > lz) {
         float sz = k == 0 ? 1.0 : (k == 1 ? 1.8 : 3.2);
-        vec2 q = sc * vec2(60.0, 4.0) * sz + vec2(0.0, uTime * (k == 0 ? 3.4 : (k == 1 ? 2.6 : 1.9)));
+        vec2 q = sc * vec2(70.0, 9.0) * sz + vec2(0.0, uTime * (k == 0 ? 3.4 : (k == 1 ? 2.6 : 1.9)));
         q.x += q.y * 0.08;
         vec2 id = floor(q); vec2 f = fract(q);
         float rnd = hash12(id + float(k)*13.0);
-        float line = smoothstep(0.12, 0.0, abs(f.x - 0.5)) * smoothstep(0.0, 0.25, f.y) * smoothstep(1.0, 0.6, f.y);
+        float line = smoothstep(0.08, 0.0, abs(f.x - 0.5)) * smoothstep(0.0, 0.35, f.y) * smoothstep(0.75, 0.45, f.y);
         streak += line * step(0.9 - 0.25*s, rnd) * (k == 0 ? 0.55 : (k == 1 ? 0.35 : 0.22));
       }
     }
