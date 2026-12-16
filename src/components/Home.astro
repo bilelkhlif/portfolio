@@ -118,8 +118,8 @@ const q = (gb as any).quality;
           <p class="chapter__num">{tr('Step 2 · layers', 'Étape 2 · couches')}</p>
           <h3 class="h-m">{tr('Subject, aircraft, background', 'Sujet, avion, arrière-plan')}</h3>
           <p>{tr(
-            'Detector boxes (Faster R-CNN) prompt a segmentation model (SAM, ViT-B) for the person and the aircraft. The background behind them is filled by a push–pull pyramid, so small camera moves reveal plausible colour instead of holes. Three layers, each displaced by its own depth.',
-            'Les boîtes d’un détecteur (Faster R-CNN) guident un modèle de segmentation (SAM, ViT-B) pour la personne et l’avion. L’arrière-plan derrière eux est comblé par une pyramide push–pull : un petit déplacement révèle une couleur plausible plutôt qu’un trou. Trois couches, chacune déplacée selon sa propre profondeur.')}</p>
+            'Detector boxes (Faster R-CNN), plus a few manual point prompts where the first mask leaked into the fuel tank, guide a segmentation model (SAM, ViT-B) for the person and the aircraft. The background behind them is filled by a push–pull pyramid, so small camera moves reveal plausible colour instead of holes. Three layers, each displaced by its own depth.',
+            'Les boîtes d’un détecteur (Faster R-CNN), complétées par quelques points saisis à la main là où le premier masque débordait sur le réservoir, guident un modèle de segmentation (SAM, ViT-B) pour la personne et l’avion. L’arrière-plan derrière eux est comblé par une pyramide push–pull : un petit déplacement révèle une couleur plausible plutôt qu’un trou. Trois couches, chacune déplacée selon sa propre profondeur.')}</p>
           <p class="small muted">{tr('My own relief is smoothed and compressed on purpose: faces are where depth networks are least trustworthy.', 'Mon propre relief est volontairement lissé et atténué : c’est sur les visages que les réseaux de profondeur sont le moins fiables.')}</p>
         </div>
         <div class="panel step rv">

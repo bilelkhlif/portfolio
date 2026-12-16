@@ -32,6 +32,6 @@ GitHub Pages serves the `gh-pages` branch. `scripts/deploy.sh` builds the site a
 
 - Earth: NASA Blue Marble Next Generation (Dec. 2004) and Black Marble 2016 — public domain; clouds: Solar System Scope (CC BY 4.0).
 - Stars: Yale Bright Star Catalogue, 5th revised edition (5,080 stars brighter than V = 6).
-- Photo depth: Depth Anything V2 (Small); masks: Faster R-CNN boxes prompting SAM (ViT-B). Processing scripts were run offline.
+- Photo depth: Depth Anything V2 (Small); masks: Faster R-CNN boxes (plus a few manual point prompts) prompting SAM (ViT-B). Processing scripts were run offline.
 - Blur UAV videos: from the project page (bilelkhlif.github.io/sim-AthraX), re-encoded.
 - All project numbers come from the linked repositories or from re-running their code.
