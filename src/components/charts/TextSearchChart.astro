@@ -19,7 +19,7 @@ let be = 1; for (let n = 1; n <= 10; n += 0.01) { if (f('scan', n) >= f('idx', n
 const yTicks = [0.5, 1, 2, 5, 10, 20, 50];
 const names = { scan: fr ? 'Parcours complet (regex)' : 'Full scan (regex)', idx: fr ? 'Index inversé' : 'Inverted index' };
 ---
-<figure class="chart viz" role="group" aria-labelledby="ts-cap">
+<figure class="chart viz" aria-labelledby="ts-cap">
   <div class="legend"><span><i style="background:var(--series-2)"></i>{names.scan}</span><span><i style="background:var(--series-1)"></i>{names.idx}</span></div>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fr ? 'Énergie en fonction du nombre de requêtes, échelles logarithmiques' : 'Energy versus number of queries, log–log axes'}>
     {yTicks.map((t) => (<g><line class="grid" x1={L} x2={W - R} y1={ly(t)} y2={ly(t)} /><text x={L - 8} y={ly(t) + 4} text-anchor="end">{nf(t, t < 1 ? 1 : 0)} J</text></g>))}

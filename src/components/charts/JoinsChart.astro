@@ -14,7 +14,7 @@ const front = rows.filter((r: any) => r.pareto).sort((a: any, b: any) => a.durat
 const names = { hash: fr ? 'Jointure par hachage' : 'Hash join', sort_merge: fr ? 'Tri-fusion' : 'Sort-merge join' } as Record<string, string>;
 const col = (v: string) => (v === 'hash' ? 'var(--series-1)' : 'var(--series-2)');
 ---
-<figure class="chart viz" role="group" aria-labelledby="join-cap">
+<figure class="chart viz" aria-labelledby="join-cap">
   <div class="legend"><span><i style="background:var(--series-1)"></i>{names.hash}</span><span><i style="background:var(--series-2)"></i>{names.sort_merge}</span><span><i style="background:none;border:1.5px solid var(--ink);border-radius:50%"></i>{fr ? 'front de Pareto' : 'Pareto front'}</span></div>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fr ? 'Énergie en fonction du temps pour huit configurations de jointure' : 'Energy versus time for eight join configurations'}>
     {[0.6, 0.8, 1.0, 1.2, 1.4].map((t) => (<g><line class="grid" x1={L} x2={W - R} y1={sy(t)} y2={sy(t)} /><text x={L - 8} y={sy(t) + 4} text-anchor="end">{nf(t, 1)} J</text></g>))}

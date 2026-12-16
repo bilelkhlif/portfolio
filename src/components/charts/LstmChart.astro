@@ -19,7 +19,7 @@ const nf = (v: number, dg = 4) => v.toLocaleString(fr ? 'fr-FR' : 'en-GB', { min
 const ticks = Array.from({ length: 5 }, (_, k) => vmin - pad + ((vmax - vmin + 2 * pad) * k) / 4);
 const lab = { hist: fr ? 'historique observé' : 'observed history', truth: fr ? 'vérité (solveur)' : 'ground truth (solver)', lstm: 'LSTM', pers: fr ? 'persistance' : 'persistence' };
 ---
-<figure class="chart viz" role="group" aria-labelledby="lstm-cap">
+<figure class="chart viz" aria-labelledby="lstm-cap">
   <div class="legend"><span><i style="background:var(--ink-2)"></i>{lab.hist}</span><span><i style="background:var(--series-1)"></i>{lab.truth}</span><span><i style="background:var(--series-2)"></i>{lab.lstm}</span><span><i style="background:none;border-top:2px dashed var(--ink-3);height:0;border-radius:0"></i>{lab.pers}</span></div>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fr ? 'Prévision LSTM de l’énergie cinétique sur 10 pas, comparée à la vérité et à la persistance' : 'LSTM 10-step forecast of kinetic energy versus ground truth and persistence'}>
     {ticks.map((t) => (<g><line class="grid" x1={L} x2={W - R} y1={sy(t)} y2={sy(t)} /><text x={L - 8} y={sy(t) + 4} text-anchor="end">{nf(t)}</text></g>))}

@@ -95,10 +95,10 @@ const jsonLd = {
         <li><a href={href('cesbio/', lang)} aria-current={current === 'cesbio' ? 'page' : undefined}>{ui.nav.cesbio[lang]}</a></li>
         <li><a href={href('onera/', lang)} aria-current={current === 'onera' ? 'page' : undefined}>{ui.nav.onera[lang]}</a></li>
         <li><a class="nav__cv" href={cv} download>{ui.nav.cv[lang]}</a></li>
-        <li class="lang" role="group" aria-label={lang === 'fr' ? 'Langue' : 'Language'}>
+        <li><div class="lang" role="group" aria-label={lang === 'fr' ? 'Langue' : 'Language'}>
           <a href={lang === 'en' ? href(path, 'en') : altHref} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
           <a href={lang === 'fr' ? href(path, 'fr') : altHref} hreflang="fr" lang="fr" aria-current={lang === 'fr' ? 'true' : undefined}>FR</a>
-        </li>
+        </div></li>
       </ul>
     </nav>
   </header>
