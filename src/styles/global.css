@@ -573,3 +573,40 @@ html.cv-off .flow { content-visibility: visible; }
   .contact-stage { position: relative; min-height: 0; padding-block: calc(var(--nav-h) + 40px) 60px; }
   .contact__list a { padding: 12px 4px; font-size: 16px; }
 }
+/* ---------- step slots: invisible on landscape layouts ---------- */
+.step-slot { display: contents; }
+/* portrait screens: each card docks at the bottom for its stretch of scroll; the scene owns the space above */
+@media (max-aspect-ratio: 9/10) {
+  .steps--orbit, .steps--ground { display: block; padding: 0; }
+  /* the slot's top padding is a pause between cards: a card can only dock once the previous one has left */
+  #orbit, #ground { height: auto !important; }
+  .step-slot { display: flex; flex-direction: column; justify-content: flex-end; min-height: 82svh; padding-top: 38svh; }
+  .steps--orbit .step-slot:first-child { padding-top: 30svh; }
+  .steps--ground .step-slot:last-child { margin-bottom: 30svh; }
+  .step-slot > .panel { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); max-width: none; margin: 0; padding: 16px 18px 14px; transition: none; will-change: opacity; }
+  .step-slot > .panel .h-l, .step-slot > .panel .h-m { font-size: 21px; margin-top: 6px !important; margin-bottom: 8px; }
+  .step-slot > .panel p { font-size: 14.5px; line-height: 1.5; margin-bottom: .6em; }
+  .step-slot > .panel p.small { font-size: 12.5px; }
+  .step-slot > .panel .eq { font-size: 14px; padding: 9px 12px; margin: 8px 0; }
+  .step-slot > .panel .no-gl img { max-height: 34vh; }
+}
+@media (max-aspect-ratio: 9/10) and (min-width: 600px) {
+  .step-slot > .panel { max-width: 640px; margin-inline: auto; }
+}
+
+/* depth labels near the right edge read leftwards from their marker */
+.depth-tags span.flip { transform-origin: right; }
+.depth-tags span.flip { translate: -100% 0; }
+.depth-tags span.flip::before { left: auto; right: -4px; }
+.depth-tags span.flip::after { left: auto; right: 0; }
+/* short portrait screens: cards keep the essential text (and the honesty caveats) only */
+@media (max-aspect-ratio: 9/10) and (max-height: 720px) {
+  .step-slot > .panel p.small.muted:not(.keep), .step-slot > .panel .no-gl { display: none; }
+  .step-slot > .panel p { font-size: 13.5px; }
+  .step-slot > .panel .h-l, .step-slot > .panel .h-m { font-size: 19px; }
+}
+@media (max-aspect-ratio: 9/10) and (max-height: 720px) {
+  .lab [data-lab-desc] p { display: none; }
+  .lab h2 { font-size: 19px; }
+  .lab { gap: 8px; padding: 12px 14px; }
+}

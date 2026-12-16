@@ -174,13 +174,41 @@ export async function startExperience() {
     layout.contactRight = textRight(qa('#contact .panel'), true);
     layout.contactBottomDoc = bottomDoc(qa('#contact .panel'));
   }
+  // portrait screens: the free band between the nav and the docked card (or below the lab card)
+  const navEl = q('[data-nav]');
+  const orbitCards = Array.from(document.querySelectorAll('.steps--orbit .panel'));
+  const groundCards = Array.from(document.querySelectorAll('.steps--ground .panel'));
+  const labCard = q('#lab .panel');
+  const band = (cards: Element[], below?: Element | null) => {
+    let top = (navEl?.getBoundingClientRect().bottom ?? 60) + 8, bottom = VH - 10;
+    // cards in the lower part bound the band from below; cards in the upper part (e.g. the lab card) from above
+    for (const el of [...cards, ...(below ? [below] : [])]) {
+      if (+getComputedStyle(el).opacity < 0.3) continue;      // an exiting card is fading out
+      const r = el.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= VH) continue;
+      if (r.top > VH * 0.3) bottom = Math.min(bottom, r.top - 12);
+      else top = Math.max(top, r.bottom + 10);
+    }
+    return { top, bottom: Math.max(top + VH * 0.25, bottom) };
+  };
+  const regionSm = { top: -1, bottom: -1 };
+  const smoothBand = (b: { top: number; bottom: number }, dt: number) => {
+    const k = regionSm.top < 0 ? 1 : 1 - Math.exp(-dt * 6);
+    regionSm.top += (b.top - regionSm.top) * k; regionSm.bottom += (b.bottom - regionSm.bottom) * k;
+    return { top: regionSm.top, bottom: regionSm.bottom };
+  };
+
   // the reserved text column follows what is actually on screen (smoothed so the globe glides, never jumps)
   let edgeSmooth = -1;
   const compFor = (phase: 'descent' | 'ascent', dt = 1): Composition => {
     if (layout.portrait) {
-      const textBottom = (phase === 'descent' ? layout.heroBottomDoc : layout.contactBottomDoc) - scrollY;
+      let target: number;
+      if (phase === 'ascent') target = Math.max(VH * 0.36, layout.contactBottomDoc - scrollY + layout.gap);
+      else if (layout.heroBottomDoc - scrollY > 0) target = Math.max(VH * 0.36, layout.heroBottomDoc - scrollY + layout.gap);
+      else { const b = band(orbitCards); target = b.top + (b.bottom - b.top) * 0.28; }   // the planet's cap fills the band above the card
       // the planet rises as the copy scrolls away; on short screens it waits below the fold
-      return { layout: 'bottom', edge: Math.max(VH * 0.36, textBottom + layout.gap) };
+      edgeSmooth = edgeSmooth < 0 ? target : edgeSmooth + (target - edgeSmooth) * (1 - Math.exp(-dt * 6));
+      return { layout: 'bottom', edge: edgeSmooth };
     }
     let right: number;
     if (phase === 'ascent') right = layout.contactRight;
@@ -350,7 +378,8 @@ export async function startExperience() {
     if (showPhoto && photo) {
       // keep the photograph clear of the text column (desktop); portrait layouts put panels over it
       const safeLeft = layout.portrait ? 0 : (sm.lab > 0.5 ? layout.labRight : layout.groundRight) + layout.gap;
-      photo.update(dt, sm.q, sm.lab, px, py, aspect, reduced, safeLeft, W, H);
+      const region = layout.portrait ? smoothBand(band(groundCards, labCard), dt) : undefined;
+      photo.update(dt, sm.q, sm.lab, px, py, aspect, reduced, safeLeft, W, H, region);
       renderer.setRenderTarget(rtA); renderer.render(photo.scene, photo.camera);
     } else if (earth.ready) {
       if (inAscent) earth.update(dt, 1 - smooth(0.0, 0.95, aP * 1.15 + aIn * 0.2), 'ascent', px, py, W, H, compFor('ascent', dt), reduced);
@@ -364,6 +393,7 @@ export async function startExperience() {
       if (op > 0.001) for (const t of tags) {
         const r = photo!.project(t.u, t.v, t.z, W, H);
         t.el.style.transform = `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0)`;
+        t.el.classList.toggle('flip', r.x > W - Math.min(190, W * 0.45));   // keep the label on screen
         t.el.style.visibility = r.ok ? 'visible' : 'hidden';
       }
     }

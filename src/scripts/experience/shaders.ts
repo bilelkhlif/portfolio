@@ -198,7 +198,7 @@ export const photoFrag = /* glsl */ `
 precision highp float;
 uniform sampler2D uColor; uniform sampler2D uMask; uniform int uChannel;
 uniform float uTime; uniform int uMode; uniform float uStrength; uniform float uScan; uniform float uDepthView;
-uniform float uExposure; uniform float uEdgeFade; uniform float uFlat; uniform float uAmount;
+uniform float uExposure; uniform float uEdgeFade; uniform float uFlat; uniform float uAmount; uniform vec4 uBand;
 in vec2 vUv; in float vZ; in float vTear;
 out vec4 fragColor;
 ${common}
@@ -274,6 +274,8 @@ void main(){
   // soft fade at the frame borders so the photograph floats in space
   vec2 ef = smoothstep(vec2(0.0), vec2(uEdgeFade, uEdgeFade*0.47), vUv) * smoothstep(vec2(0.0), vec2(uEdgeFade, uEdgeFade*0.47), 1.0 - vUv);
   alpha *= ef.x * ef.y;
+  // portrait band window (buffer pixels, y up): soft fade at its top and bottom edges
+  if (uBand.w > 0.5) { float fy = gl_FragCoord.y; alpha *= smoothstep(uBand.y, uBand.y + uBand.z, fy) * (1.0 - smoothstep(uBand.x - uBand.z, uBand.x, fy)); }
   fragColor = vec4(col * uExposure * alpha, alpha);
 }`;
 

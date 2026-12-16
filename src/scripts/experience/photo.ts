@@ -26,6 +26,7 @@ export class PhotoScene {
   strength = 0.55;
   hud = { amount: 0, left: 0 };
   bounds = { left: 0, right: 0, top: 0, bottom: 0 };
+  band: { top: number; bottom: number } | null = null;
   private mats: THREE.ShaderMaterial[] = [];
   private time = 0;
   private uniforms: Record<string, THREE.IUniform>;
@@ -38,7 +39,7 @@ export class PhotoScene {
     this.uniforms = {
       uDepth: { value: empty }, uDepthS: { value: empty }, uAmount: { value: 0 }, uZn: { value: ZN }, uZf: { value: ZF }, uZflat: { value: ZFLAT },
       uTan: { value: new THREE.Vector2(TAN_X, TAN_Y) }, uTime: { value: 0 }, uMode: { value: 0 }, uStrength: { value: 0 },
-      uScan: { value: 0 }, uDepthView: { value: 0 }, uExposure: { value: 1 }, uEdgeFade: { value: 0.06 }, uMask: { value: empty }, uFlat: { value: 0 },
+      uScan: { value: 0 }, uDepthView: { value: 0 }, uBand: { value: new THREE.Vector4(0, 0, 1, 0) }, uExposure: { value: 1 }, uEdgeFade: { value: 0.06 }, uMask: { value: empty }, uFlat: { value: 0 },
     };
     const make = (channel: number, order: number) => {
       const m = new THREE.ShaderMaterial({
@@ -89,13 +90,17 @@ export class PhotoScene {
    * q: progress through the "ground truth" chapter (0..1); lab: 0..1 presence of the
    * atmospheric lab; px/py pointer in [-1,1]; aspect of the viewport.
    */
-  update(dt: number, q: number, lab: number, px: number, py: number, aspect: number, reduced: boolean, safeLeft = 0, W = 1000, H = 1000) {
+  update(dt: number, q: number, lab: number, px: number, py: number, aspect: number, reduced: boolean, safeLeft = 0, W = 1000, H = 1000, region?: { top: number; bottom: number }) {
     this.time += dt;
-    const narrow = aspect < 0.9;
+    // portrait screens frame the photograph inside a band (between the nav and the docked card):
+    // the keyframes are evaluated for that band's aspect, then mapped into it with a vertical lens shift
+    const regionH = region ? Math.max(80, region.bottom - region.top) : H;
+    if (region) aspect = W / regionH;
+    const narrow = aspect < 0.9 && !region;
     // framing by vertical coverage c of the photograph (c = 1: full height); never upscale much
     const fovOf = (c: number) => 2 * Math.atan(c * TAN_Y) / D2R;
     const side = narrow ? 0 : 0.2;
-    const cMin = narrow ? Math.max(0.78, PHOTO_ASPECT / aspect * 0.92) : 0.62;
+    const cMin = narrow ? Math.max(0.78, PHOTO_ASPECT / aspect * 0.92) : region ? Math.max(0.6, (PHOTO_ASPECT / aspect) * 0.95) : 0.62;
     const top = (c: number) => Math.max(0, VFOV / 2 - fovOf(c) / 2 - 0.4);
     const K: [number, Pose][] = [
       [0.00, { pitch: top(cMin), yaw: 0, fovMode: cMin, x: 0, y: 0, z: 0, amount: 0, offset: side }],
@@ -134,9 +139,15 @@ export class PhotoScene {
       c = Math.max(c, Math.min(2.4, (H * PHOTO_ASPECT) / (avail * 0.96)));   // zoom out until it fits
       cx = safeLeft + avail / 2;
     }
-    cam.fov = fovOf(c);
+    const bandScale = H / regionH;           // the band shows what the full screen would have shown
+    const dpr = this.renderer.getPixelRatio();
+    if (region) this.uniforms.uBand.value.set((H - region.top) * dpr, (H - region.bottom) * dpr, 22 * dpr, 1);
+    else this.uniforms.uBand.value.w = 0;
+    this.band = region ? { top: region.top, bottom: region.bottom } : null;
+    const offY = region ? H / 2 - (region.top + region.bottom) / 2 : 0;
+    cam.fov = fovOf(c * bandScale);
     cam.aspect = W / H;
-    const place = (shift: number) => { cam.setViewOffset(W, H, W / 2 - shift, 0, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
+    const place = (shift: number) => { cam.setViewOffset(W, H, W / 2 - shift, offY, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
     place(cx);
     if (safeLeft > 0) {
       // perspective and yaw skew the slab: measure its projected corners, zoom out if it is wider than

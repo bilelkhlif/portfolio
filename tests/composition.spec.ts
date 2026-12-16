@@ -83,3 +83,33 @@ test.describe('scene composition never covers text', () => {
     expect(await page.evaluate(() => (window as any).__stage.info.frames)).toBeGreaterThan(f2 + 2);
   });
 });
+
+test.describe('portrait chapters: docked cards never cover the scene', () => {
+  test.beforeEach(({}, info) => { test.skip(!/android|iphone/.test(info.project.name), 'phone projects'); });
+  test('photo window stays clear while cards dock and leave', async ({ page }) => {
+    await page.goto('');
+    await page.evaluate(() => window.scrollTo(0, 1));
+    await stageSettled(page);
+    test.skip(!(await page.evaluate(() => document.documentElement.classList.contains('stage-ready'))), 'stills mode');
+    await expect(page.locator('html')).toHaveClass(/photo-ready/, { timeout: 40_000 });
+    const [start, end] = await page.evaluate(() => { const g = document.getElementById('ground')!, l = document.getElementById('lab')!; return [g.offsetTop, l.offsetTop + l.offsetHeight - innerHeight]; });
+    const vh = await page.evaluate(() => innerHeight);
+    for (let y = start; y < end; y += Math.round(vh * 0.3)) {
+      await page.evaluate((yy) => window.scrollTo(0, yy), y);
+      await page.waitForTimeout(650);
+      const r = await page.evaluate(() => {
+        const st = (window as any).__stage; if (st.info.scene !== 'photo' || st.info.veil > 0.6) return null;
+        const cards = [...document.querySelectorAll('.experience .panel')].filter((e) => +getComputedStyle(e).opacity > 0.3).map((e) => e.getBoundingClientRect()).filter((q) => q.bottom > 70 && q.top < innerHeight);
+        const b0 = st.photo.bounds, bd = st.photo.band || { top: -1e9, bottom: 1e9 };
+        const bb = { left: b0.left, right: b0.right, top: Math.max(b0.top, bd.top + 22), bottom: Math.min(b0.bottom, bd.bottom - 22) };
+        const area = Math.max(1, (bb.right - bb.left) * (bb.bottom - bb.top));
+        let covered = 0;
+        for (const q of cards) covered += Math.max(0, Math.min(q.right, bb.right) - Math.max(q.left, bb.left)) * Math.max(0, Math.min(q.bottom, bb.bottom) - Math.max(q.top, bb.top)) / area;
+        return { covered, stacked: cards.length > 1 && cards.reduce((a, q) => a + q.height, 0) > innerHeight * 0.7 };
+      });
+      if (!r) continue;
+      expect(r.covered, `photo covered at y=${y}`).toBeLessThan(0.12);
+      expect(r.stacked, `stacked cards at y=${y}`).toBe(false);
+    }
+  });
+});

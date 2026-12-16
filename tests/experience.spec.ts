@@ -72,7 +72,9 @@ test.describe('immersive home page', () => {
     await page.evaluate(() => { const el = document.getElementById('lab')!; window.scrollTo(0, el.offsetTop + el.offsetHeight * 0.3); });
     await page.click('[data-lab-mode="3"]');
     await expect(page.locator('[data-lab-mode="3"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-lab-desc="3"]')).toBeVisible();
+    // the matching explanation is selected (on short portrait screens its paragraph is compacted away)
+    await expect(page.locator('[data-lab-desc="3"]')).not.toHaveAttribute('hidden', /.*/);
+    await expect(page.locator('[data-lab-desc="1"]')).toHaveAttribute('hidden', /.*/);
     await page.locator('[data-lab-strength]').fill('80');
     await expect(page.locator('[data-lab-out]')).toHaveText('80%');
   });

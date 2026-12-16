@@ -69,7 +69,7 @@ const q = (gb as any).quality;
         <div class="hero__scroll" aria-hidden="true">{tr('Scroll', 'Défiler')}<i></i></div>
       </div>
       <div class="wrap steps steps--orbit">
-        <div class="panel step rv">
+        <div class="step-slot"><div class="panel step rv">
           <p class="chapter__num">00 — {tr('Orbit', 'Orbite')}</p>
           <h2 class="h-m" style="margin-top:10px">{tr('The view from above is already an inference.', 'La vue d’en haut est déjà une inférence.')}</h2>
           <p>{tr(
@@ -78,29 +78,29 @@ const q = (gb as any).quality;
           <p class="small muted">{tr(
             'Rendered live: single-scattering atmosphere (Rayleigh + Mie, ray-marched), NASA Blue Marble and Black Marble imagery, 5,080 stars placed from the Yale Bright Star Catalogue, and the Sun at its computed position — dusk over Tunis today, or the real instant: ',
             'Rendu en direct : atmosphère en diffusion simple (Rayleigh + Mie, lancer de rayons), imagerie NASA Blue Marble et Black Marble, 5 080 étoiles placées d’après le Yale Bright Star Catalogue, et le Soleil à sa position calculée — crépuscule sur Tunis aujourd’hui, ou l’instant réel : ')}<button class="chip" type="button" data-sun-live aria-pressed="false" style="cursor:pointer;background:none">{tr('use live Sun', 'Soleil en temps réel')}</button></p>
-        </div>
-        <div class="panel step rv">
+        </div></div>
+        <div class="step-slot"><div class="panel step rv">
           <p class="chapter__num">{tr('Descent', 'Descente')}</p>
           <h2 class="h-m" style="margin-top:10px">{tr('Most of the atmosphere’s mass lies in the lowest 10 km.', 'L’essentiel de la masse de l’atmosphère tient dans les 10 premiers kilomètres.')}</h2>
           <p>{tr(
             'Air density falls roughly exponentially with altitude — a scale height of about 8 km — so the decisive effects on an image happen close to the ground, where drones fly. That is where we are going.',
             'La densité de l’air décroît à peu près exponentiellement avec l’altitude — hauteur d’échelle d’environ 8 km — et l’essentiel des effets sur une image se joue près du sol, là où volent les drones. C’est là que nous allons.')}</p>
-        </div>
+        </div></div>
       </div>
     </section>
 
     <!-- 01 — GROUND TRUTH: the photograph acquires depth -->
     <section id="ground" class="chapter" data-scene="photo" style="height:560vh" aria-labelledby="ground-title">
       <div class="wrap steps steps--ground">
-        <div class="panel step rv">
+        <div class="step-slot"><div class="panel step rv">
           <p class="chapter__num">01 — {tr('Ground truth', 'Vérité terrain')}</p>
           <h2 id="ground-title" class="h-l" style="margin-top:10px">{tr('A photograph, given depth.', 'Une photographie, rendue à sa profondeur.')}</h2>
           <p>{tr(
             'Me, beside a retired jet on public display — a personal photograph and the only source of this scene. No 3-D model and no generated pixels: every surface you will see is the original image, re-projected.',
             'Moi, à côté d’un avion à réaction retiré du service et exposé au public — une photo personnelle, seule source de cette scène. Aucun modèle 3D, aucun pixel généré : chaque surface est l’image d’origine, reprojetée.')}</p>
           <figure class="no-gl"><img src={asset('media/photo/aircraft-color-sm.webp')} alt={tr('Bilel Khlif with open arms in front of a retired jet aircraft displayed outdoors under a blue sky.', 'Bilel Khlif, bras ouverts, devant un avion à réaction exposé en plein air sous un ciel bleu.')} width="472" height="1013" loading="lazy" style="border-radius:10px;max-height:60vh;width:auto" /></figure>
-        </div>
-        <div class="panel step rv">
+        </div></div>
+        <div class="step-slot"><div class="panel step rv">
           <p class="chapter__num">{tr('Step 1 · distance', 'Étape 1 · distance')}</p>
           <h3 class="h-m">{tr('Distance, estimated for every pixel', 'La distance, estimée pixel par pixel')}</h3>
           <p>{tr(
@@ -108,30 +108,30 @@ const q = (gb as any).quality;
             'Un réseau de profondeur monoculaire (Depth Anything V2, small) prédit une disparité relative d pour chaque pixel. Je la convertis en profondeur le long de chaque rayon de la caméra et reconstruis la photographie en géométrie :')}</p>
           <div class="eq">Z = 1 / ( d · (1/Z<sub class="up">n</sub> − 1/Z<sub class="up">f</sub>) + 1/Z<sub class="up">f</sub> ),&nbsp;&nbsp; Z<sub class="up">n</sub> = 2.2 m, Z<sub class="up">f</sub> = 45 m</div>
           <p class="small muted">{tr('From the original viewpoint the scene is pixel-identical to the photograph; only when the camera moves does the geometry show.', 'Depuis le point de vue d’origine, la scène est identique au pixel près à la photographie ; la géométrie n’apparaît que lorsque la caméra se déplace.')}</p>
-        </div>
-        <div class="panel step rv">
+        </div></div>
+        <div class="step-slot"><div class="panel step rv">
           <p class="chapter__num">{tr('Step 2 · layers', 'Étape 2 · couches')}</p>
           <h3 class="h-m">{tr('Subject, aircraft, background', 'Sujet, avion, arrière-plan')}</h3>
           <p>{tr(
             'Detector boxes (Faster R-CNN), plus a few manual point prompts where the first mask leaked into the fuel tank, guide a segmentation model (SAM, ViT-B) for the person and the aircraft. The background behind them is filled by a push–pull pyramid, so small camera moves reveal plausible colour instead of holes. Three layers, each displaced by its own depth.',
             'Les boîtes d’un détecteur (Faster R-CNN), complétées par quelques points saisis à la main là où le premier masque débordait sur le réservoir, guident un modèle de segmentation (SAM, ViT-B) pour la personne et l’avion. L’arrière-plan derrière eux est comblé par une pyramide push–pull : un petit déplacement révèle une couleur plausible plutôt qu’un trou. Trois couches, chacune déplacée selon sa propre profondeur.')}</p>
           <p class="small muted">{tr('My own relief is smoothed and compressed on purpose: faces are where depth networks are least trustworthy.', 'Mon propre relief est volontairement lissé et atténué : c’est sur les visages que les réseaux de profondeur sont le moins fiables.')}</p>
-        </div>
-        <div class="panel step rv">
+        </div></div>
+        <div class="step-slot"><div class="panel step rv">
           <p class="chapter__num">{tr('Step 3 · parallax', 'Étape 3 · parallaxe')}</p>
           <h3 class="h-m">{tr('Parallax is computed, not animated', 'La parallaxe est calculée, pas animée')}</h3>
           <p>{tr(
             'The glowing line is an iso-depth surface sweeping from 2 m to the sky. Move your pointer: each layer shifts according to its estimated distance.',
             'La ligne lumineuse est une surface d’iso-profondeur qui balaie la scène de 2 m jusqu’au ciel. Déplacez le pointeur : chaque couche se décale selon sa distance estimée.')}</p>
-          <p class="small muted">{tr('Honest limits: monocular depth is relative and the focal length is assumed (58° vertical), so this is a 2.5-D approximation, convincing only for small changes of viewpoint.', 'Limites : la profondeur monoculaire est relative et la focale est supposée (58° verticalement) ; c’est donc une approximation 2,5D, crédible seulement pour de petits changements de point de vue.')}</p>
-        </div>
-        <div class="panel step rv">
+          <p class="small muted keep">{tr('Honest limits: monocular depth is relative and the focal length is assumed (58° vertical), so this is a 2.5-D approximation, convincing only for small changes of viewpoint.', 'Limites : la profondeur monoculaire est relative et la focale est supposée (58° verticalement) ; c’est donc une approximation 2,5D, crédible seulement pour de petits changements de point de vue.')}</p>
+        </div></div>
+        <div class="step-slot"><div class="panel step rv">
           <p class="chapter__num">{tr('Why it matters', 'Pourquoi')}</p>
           <h3 class="h-m">{tr('Depth is what the atmosphere acts on', 'La profondeur, c’est ce sur quoi agit l’atmosphère')}</h3>
           <p>{tr(
             'Extinction, scattering and turbulence all grow with the length of air between the scene and the camera. Once a photograph has a depth map, it can be degraded physically rather than filtered — which is the core idea of my internship work. Let’s try it on this very image.',
             'Extinction, diffusion et turbulence croissent avec la longueur d’air entre la scène et la caméra. Dès qu’une photographie a une carte de profondeur, on peut la dégrader physiquement plutôt que la filtrer — c’est l’idée centrale de mon travail de stage. Essayons sur cette image.')}</p>
-        </div>
+        </div></div>
       </div>
     </section>
 
@@ -456,6 +456,29 @@ const q = (gb as any).quality;
     if (cav) initCavity(cav);
     const th = document.querySelector<HTMLElement>('[data-thermal]');
     if (th) initThermal(th);
+    // portrait: a docked card fades out as it leaves, so it never sweeps across the scene above it
+    {
+      const portrait = matchMedia('(max-aspect-ratio: 9/10)');
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('.step-slot > .panel'));
+      let raf = 0;
+      const update = () => {
+        raf = 0;
+        const H = innerHeight;
+        for (const c of cards) {
+          if (!portrait.matches) { c.style.opacity = ''; c.style.visibility = ''; continue; }
+          const r = c.getBoundingClientRect();
+          const rise = (H - 12) - r.bottom;                 // how far it has moved up from the docked line
+          const o = rise <= 2 ? 1 : Math.max(0, 1 - rise / (H * 0.1));
+          c.style.opacity = o.toFixed(3);
+          c.style.visibility = o < 0.02 ? 'hidden' : '';
+        }
+      };
+      const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+      addEventListener('scroll', queue, { passive: true });
+      addEventListener('resize', queue);
+      portrait.addEventListener?.('change', queue);
+      queue();
+    }
     if (document.documentElement.classList.contains('has-webgl')) {
       // start the WebGL experience after first paint, at the first idle moment (text and stills come first)
       let booted = false;
