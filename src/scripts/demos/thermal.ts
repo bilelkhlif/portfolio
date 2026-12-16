@@ -70,6 +70,28 @@ export function initThermal(root: HTMLElement) {
   const fr = document.documentElement.lang === 'fr';
   const nf = (v: number, d: number) => v.toLocaleString(fr ? 'fr-FR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
 
+  type Result = ReturnType<typeof simulate>;
+  let lastR: Result | null = null, lastLayers: Layer[] = [];
+  const show = (r: Result, ms: number, layers: Layer[]) => {
+    lastR = r; lastLayers = layers;
+    ampOut.textContent = `${nf(r.amp, 3)} W/m²`;
+    lagOut.textContent = `${nf(r.lag, 2)} h`;
+    timeOut.textContent = `${r.steps.toLocaleString(fr ? 'fr-FR' : 'en-GB')} ${fr ? 'pas' : 'steps'} · ${nf(ms, 0)} ms`;
+    warn.hidden = r.periodic;
+    drawHeat(r, layers); drawPlot(r);
+  };
+  // the solver (~70k explicit steps) runs in a module worker; main-thread fallback if workers are unavailable
+  let worker: Worker | null = null, seq = 0;
+  const pending = new Map<number, Layer[]>();
+  try {
+    worker = new Worker(new URL('./thermal.worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = (e: MessageEvent<{ id: number; r: Result; ms: number }>) => {
+      const layers = pending.get(e.data.id); pending.delete(e.data.id);
+      if (layers && e.data.id === seq) show(e.data.r, e.data.ms, layers);
+    };
+    worker.onerror = () => { worker = null; run(); };
+  } catch { worker = null; }
+
   const run = () => {
     const thick = +th.value / 100, cond = +kk.value / 1000;
     thOut.textContent = `${nf(thick * 100, 0)} cm`; kOut.textContent = `${nf(cond, 3)} W/m·K`;
@@ -77,14 +99,11 @@ export function initThermal(root: HTMLElement) {
       ['exterior cladding', 0.02, 0.9, 1900, 840], ['insulation', thick, cond, 30, 1450],
       ['structural (concrete)', 0.15, 1.4, 2300, 880], ['interior gypsum', 0.015, 0.17, 800, 1090],
     ];
+    seq++;
+    if (worker) { pending.clear(); pending.set(seq, layers); worker.postMessage({ id: seq, layers }); return; }
     const t0 = performance.now();
     const r = simulate(layers);
-    const ms = performance.now() - t0;
-    ampOut.textContent = `${nf(r.amp, 3)} W/m²`;
-    lagOut.textContent = `${nf(r.lag, 2)} h`;
-    timeOut.textContent = `${r.steps.toLocaleString(fr ? 'fr-FR' : 'en-GB')} ${fr ? 'pas' : 'steps'} · ${nf(ms, 0)} ms`;
-    warn.hidden = r.periodic;
-    drawHeat(r, layers); drawPlot(r);
+    show(r, performance.now() - t0, layers);
   };
 
   function drawHeat(r: ReturnType<typeof simulate>, layers: Layer[]) {
@@ -140,9 +159,10 @@ export function initThermal(root: HTMLElement) {
     ctx.fillText(fr ? 'flux vers la pièce (W/m²)' : 'heat flux into the room (W/m²)', 6 * d, 13 * d);
   }
 
-  let pending = 0;
-  const schedule = () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(run); };
+  let raf = 0, rz = 0;
+  const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(run); };
   th.addEventListener('input', schedule); kk.addEventListener('input', schedule);
-  addEventListener('resize', schedule);
+  // resizing only redraws; it never re-runs the solver
+  addEventListener('resize', () => { clearTimeout(rz); rz = window.setTimeout(() => { if (lastR) { drawHeat(lastR, lastLayers); drawPlot(lastR); } }, 150); });
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { run(); o.disconnect(); } }, { rootMargin: '200px' }).observe(root);
 }

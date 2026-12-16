@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { photoVert, photoFrag } from './shaders';
 import type { Tier } from './earth';
+import { loadTexture, idle } from './texture';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const D2R = Math.PI / 180;
@@ -25,7 +26,6 @@ export class PhotoScene {
   strength = 0.55;
   hud = { amount: 0 };
   private mats: THREE.ShaderMaterial[] = [];
-  private loader = new THREE.TextureLoader();
   private time = 0;
   private uniforms: Record<string, THREE.IUniform>;
 
@@ -54,13 +54,7 @@ export class PhotoScene {
   }
 
   private tex(url: string, mips = true) {
-    return new Promise<THREE.Texture>((res, rej) => this.loader.load(url, (t) => {
-      t.colorSpace = THREE.NoColorSpace;
-      t.generateMipmaps = mips;
-      t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
-      t.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
-      res(t);
-    }, undefined, rej));
+    return loadTexture(url, this.renderer, mips).then((t) => { t.anisotropy = Math.min(4, t.anisotropy); return t; });
   }
 
   async load() {
@@ -76,8 +70,10 @@ export class PhotoScene {
     this.mats[1].uniforms.uColor.value = bg;
     this.mats[2].uniforms.uColor.value = color;
     this.mats[3].uniforms.uColor.value = color;
-    // pre-upload so the first scroll into the chapter does not hitch
-    [color, bg, depth, mask, depthS].forEach((t) => this.renderer.initTexture(t));
+    // pre-upload and pre-compile at idle time so the first scroll into the chapter does not hitch
+    for (const t of [color, bg, depth, mask, depthS]) { await idle(); this.renderer.initTexture(t); }
+    await idle();
+    try { await (this.renderer as any).compileAsync?.(this.scene, this.camera); } catch { /* compiled on first draw instead */ }
     this.ready = true;
   }
 

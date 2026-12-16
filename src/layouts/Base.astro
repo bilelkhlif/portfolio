@@ -69,11 +69,8 @@ const jsonLd = {
     (function () {
       var d = document.documentElement;
       d.classList.remove('no-js'); d.classList.add('js');
-      try {
-        var c = document.createElement('canvas');
-        var gl = c.getContext('webgl2');
-        if (gl) d.classList.add('has-webgl');
-      } catch (e) {}
+      // cheap feature test: creating a real GL context here would block parsing for hundreds of ms
+      if ('WebGL2RenderingContext' in window) d.classList.add('has-webgl');
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced-motion');
     })();
   </script>

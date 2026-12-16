@@ -7,8 +7,8 @@ const base = `media/blur-uav/${clip}`;
 <div class="compare-wrap">
   <div class="compare" data-compare style="--pos:50%">
     <img class="poster" src={asset(`${base}-clean.webp`)} alt="" loading="lazy" decoding="async" width="960" height="540" />
-    <video muted playsinline loop preload="none" data-src={asset(`${base}-clean.mp4`)} poster={asset(`${base}-clean.webp`)} aria-hidden="true"></video>
-    <video class="after" muted playsinline loop preload="none" data-src={asset(`${base}-degraded.mp4`)} poster={asset(`${base}-degraded.webp`)} aria-hidden="true"></video>
+    <video muted playsinline disablepictureinpicture preload="none" data-src={asset(`${base}-clean.mp4`)} data-src-webm={asset(`${base}-clean.webm`)} poster={asset(`${base}-clean.webp`)} aria-hidden="true"></video>
+    <video class="after" muted playsinline disablepictureinpicture preload="none" data-src={asset(`${base}-degraded.mp4`)} data-src-webm={asset(`${base}-degraded.webm`)} poster={asset(`${base}-degraded.webp`)} aria-hidden="true"></video>
     <span class="tag tag--l">{ui.common.clean[lang]}</span>
     <span class="tag tag--r">{label}</span>
     <div class="handle" aria-hidden="true"></div>
@@ -16,6 +16,6 @@ const base = `media/blur-uav/${clip}`;
   </div>
   <div class="compare-meta">
     <span>{meta}</span>
-    <button type="button" data-compare-toggle aria-pressed="false">{lang === 'fr' ? 'Pause' : 'Pause'}</button>
+    <button type="button" data-compare-toggle>{lang === 'fr' ? 'Lire' : 'Play'}</button>
   </div>
 </div>

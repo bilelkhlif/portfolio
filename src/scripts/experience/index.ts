@@ -13,8 +13,12 @@ function pickTier(gl: WebGL2RenderingContext): Tier {
   const small = Math.min(screen.width, screen.height) < 600;
   let renderer = '';
   try {
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    renderer = (ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) as string;
+    renderer = String(gl.getParameter(gl.RENDERER) || '');
+    // Chromium masks RENDERER ("WebKit WebGL"); only then ask the (deprecated in Firefox) debug extension
+    if (/^webkit webgl$/i.test(renderer) || !renderer) {
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if (ext) renderer = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+    }
   } catch { /* ignore */ }
   const weakGpu = /swiftshader|llvmpipe|software|mali-4|adreno \(tm\) 3|powervr sgx/i.test(renderer);
   if (weakGpu || mem <= 2 || cores <= 2) return 0;
@@ -22,7 +26,22 @@ function pickTier(gl: WebGL2RenderingContext): Tier {
   return 2;
 }
 
-export function startExperience() {
+/** Fall back to the pre-rendered stills without changing the page layout. */
+export function goStatic(reason: string) {
+  const root = document.documentElement;
+  root.classList.add('stage-static');
+  // decided at start-up: also drop the long cinematic scroll ranges (no visual left to fill them);
+  // a mid-session slowdown keeps the layout so the reader's position does not jump
+  if (reason !== 'slow') root.classList.add('stage-compact');
+  root.dataset.static = reason;
+}
+
+const yieldTask = () => new Promise<void>((r) => {
+  const sch = (globalThis as any).scheduler;
+  if (sch?.yield) sch.yield().then(r); else setTimeout(r, 0);
+});
+
+export async function startExperience() {
   const canvas = document.getElementById('stage') as HTMLCanvasElement | null;
   if (!canvas) return;
   const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,15 +50,31 @@ export function startExperience() {
 
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: true });
+    // create the context ourselves first: a refused context then degrades silently instead of throwing in three.js
+    const attrs: WebGLContextAttributes = { antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: true };
+    const context = canvas.getContext('webgl2', attrs);
+    if (!context) throw new Error('no webgl2');
+    renderer = new THREE.WebGLRenderer({ canvas, context, ...attrs });
   } catch {
-    document.documentElement.classList.remove('has-webgl');
+    goStatic('nogl');   // WebGL exposed but unusable (blocklisted GPU, disabled 3D APIs): keep layout, show stills
     return;
   }
+  await yieldTask();
   const gl = renderer.getContext() as WebGL2RenderingContext;
+  const root = document.documentElement;
   const tier = pickTier(gl);
-  const maxDpr = tier === 2 ? 2 : tier === 1 ? 1.5 : 1;
-  let dpr = Math.min(devicePixelRatio || 1, maxDpr);
+  root.dataset.tier = String(tier);
+  // Software / very weak GPUs: keep the pre-rendered stills, skip real-time rendering entirely
+  if (tier === 0 && !/[?&]gl=force/.test(location.search)) { goStatic('tier'); renderer.dispose(); return; }
+  const maxDpr = tier === 2 ? 2 : 1.5;
+  // drawing-buffer pixel budget per frame (protects 4K/5K screens and phones with DPR 3)
+  const budget = tier === 2 ? 3.7e6 : 2.0e6;
+  const capDpr = (w: number, h: number, want: number) => Math.max(0.5, Math.min(want, Math.sqrt(budget / Math.max(1, w * h))));
+  let dpr = capDpr(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, maxDpr));
+  const floatRT = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
+  const maxSamples = (gl.getParameter(gl.MAX_SAMPLES) as number) || 0;
+  // MSAA only on high-tier GPUs and only 2x: the main cost driver of GPU memory at high DPR
+  const samples = !floatRT || tier < 2 ? 0 : Math.min(maxSamples, 2);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // composite shader encodes sRGB itself
   renderer.toneMapping = THREE.NoToneMapping;
@@ -47,14 +82,21 @@ export function startExperience() {
   renderer.autoClear = true;
 
   const earth = new EarthScene(renderer, tier);
-  const photo = new PhotoScene(renderer, tier);
+  // the photograph's geometry (~120k vertices) is built later, when its textures are fetched
+  let photo: PhotoScene | null = null;
+  const lab = { mode: 1, strength: 0.55 };
+  await yieldTask();
 
   // ---- render targets
-  const rtOpts = { type: THREE.HalfFloatType, depthBuffer: true, samples: tier === 0 ? 0 : 4 } as const;
+  // HDR targets when the GPU can render to half floats; otherwise 8-bit (bloom threshold lowered)
+  const rtType = floatRT ? THREE.HalfFloatType : THREE.UnsignedByteType;
+  const rtOpts = { type: rtType, depthBuffer: true, samples };
+  // one scene target shared by the Earth and the photograph (they never need to be blended:
+  // the switch happens under the white cloud flash or a short dip to black)
   const rtA = new THREE.WebGLRenderTarget(2, 2, rtOpts);
-  const rtB = new THREE.WebGLRenderTarget(2, 2, rtOpts);
-  const bl1 = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false });
-  const bl2 = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false });
+  const rtB = rtA;
+  const bl1 = new THREE.WebGLRenderTarget(2, 2, { type: rtType, depthBuffer: false });
+  const bl2 = new THREE.WebGLRenderTarget(2, 2, { type: rtType, depthBuffer: false });
   const quadGeo = new THREE.PlaneGeometry(2, 2);
   const mkPass = (frag: string, uniforms: Record<string, THREE.IUniform>) => {
     const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: quadVert, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false });
@@ -62,24 +104,32 @@ export function startExperience() {
     return { m, s };
   };
   const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const bright = mkPass(brightFrag, { uSrc: { value: null }, uThreshold: { value: 1.1 } });
+  const bright = mkPass(brightFrag, { uSrc: { value: null }, uThreshold: { value: floatRT ? 1.1 : 0.82 } });
   const blur = mkPass(blurFrag, { uSrc: { value: null }, uDir: { value: new THREE.Vector2() } });
   const comp = mkPass(compositeFrag, {
     uA: { value: rtA.texture }, uB: { value: rtB.texture }, uBloom: { value: bl1.texture }, uMixB: { value: 0 }, uFlash: { value: 0 },
     uExposure: { value: 1.0 }, uBloomK: { value: 0.55 }, uTime: { value: 0 }, uDim: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uGrain: { value: 0.035 },
   });
 
-  let W = 0, H = 0;
-  const resize = () => {
-    W = innerWidth; H = innerHeight;
+  // W,H: size of the GPU buffers / camera aspect. VH: live viewport height for scroll maths.
+  let W = 0, H = 0, VH = innerHeight;
+  const resize = (force = false) => {
+    VH = innerHeight;
+    const nw = innerWidth, nh = innerHeight;
+    const heightOnly = nw === W && Math.abs(nh - H) < Math.max(140, H * 0.2);
+    if (!force && heightOnly && W) { measure(); return; }  // address bar show/hide: keep buffers, CSS stretches slightly
+    W = nw; H = nh;
+    dpr = capDpr(W, H, dpr);
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
-    const pw = Math.floor(W * dpr), ph = Math.floor(H * dpr);
-    rtA.setSize(pw, ph); rtB.setSize(pw, ph);
+    const pw = Math.max(1, Math.floor(W * dpr)), ph = Math.max(1, Math.floor(H * dpr));
+    rtA.setSize(pw, ph);
     bl1.setSize(Math.max(1, pw >> 2), Math.max(1, ph >> 2)); bl2.setSize(Math.max(1, pw >> 2), Math.max(1, ph >> 2));
     comp.m.uniforms.uRes.value.set(pw, ph);
     measure();
   };
+  let resizeTimer = 0;
+  const onResize = () => { clearTimeout(resizeTimer); resizeTimer = window.setTimeout(() => resize(), 120); VH = innerHeight; };
 
   // ---- scroll director: map DOM sections to scene parameters
   const q = (s: string) => document.querySelector<HTMLElement>(s);
@@ -92,9 +142,9 @@ export function startExperience() {
       box[k] = [r.top + scrollY, r.height];
     });
   }
-  const prog = (k: keyof typeof els) => { const [t, h] = box[k]; return clamp01((scrollY - t) / Math.max(1, h - H)); };
-  const enter = (k: keyof typeof els) => clamp01((scrollY + H - box[k][0]) / H);
-  const exit = (k: keyof typeof els) => clamp01((scrollY + H - (box[k][0] + box[k][1])) / H);
+  const prog = (k: keyof typeof els) => { const [t, h] = box[k]; return clamp01((scrollY - t) / Math.max(1, h - VH)); };
+  const enter = (k: keyof typeof els) => clamp01((scrollY + VH - box[k][0]) / VH);
+  const exit = (k: keyof typeof els) => clamp01((scrollY + VH - (box[k][0] + box[k][1])) / VH);
 
   // ---- pointer (smoothed)
   let ptx = 0, pty = 0, px = 0, py = 0;
@@ -124,14 +174,14 @@ export function startExperience() {
 
   // ---- atmospheric lab controls
   document.querySelectorAll<HTMLButtonElement>('[data-lab-mode]').forEach((b) => b.addEventListener('click', () => {
-    photo.mode = +b.dataset.labMode!;
+    lab.mode = +b.dataset.labMode!; if (photo) photo.mode = lab.mode;
     document.querySelectorAll('[data-lab-mode]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
     const desc = document.querySelectorAll<HTMLElement>('[data-lab-desc]');
     desc.forEach((d) => (d.hidden = d.dataset.labDesc !== b.dataset.labMode));
   }));
   const strength = q('[data-lab-strength]') as HTMLInputElement | null;
   const out = q('[data-lab-out]');
-  strength?.addEventListener('input', () => { photo.strength = +strength.value / 100; if (out) out.textContent = `${strength.value}%`; });
+  strength?.addEventListener('input', () => { lab.strength = +strength.value / 100; if (photo) photo.strength = lab.strength; if (out) out.textContent = `${strength.value}%`; });
 
   // ---- depth tags pinned to the reconstructed scene
   const tags = Array.from(document.querySelectorAll<HTMLElement>('[data-depth-tags] [data-uv]')).map((el) => {
@@ -142,9 +192,15 @@ export function startExperience() {
 
   // ---- loading
   let started = false;
-  const root = document.documentElement;
   let photoLoading: Promise<void> | null = null;
-  const loadPhoto = () => (photoLoading ??= photo.load().then(() => { root.classList.add('photo-ready'); }).catch(() => {}));
+  const loadPhoto = () => (photoLoading ??= (async () => {
+    await yieldTask();
+    const p = new PhotoScene(renderer, tier);
+    p.mode = lab.mode; p.strength = lab.strength;
+    await p.load();
+    photo = p;
+    root.classList.add('photo-ready');
+  })().catch(() => {}));
   // if the reader scrolls toward the photograph before it is loaded, fetch it right away
   const ground = q('#ground');
   if (ground && 'IntersectionObserver' in window) {
@@ -152,20 +208,31 @@ export function startExperience() {
     io.observe(ground);
   }
   earth.load().then(async () => {
+    // compile the Earth programs before revealing the canvas (parallel compile where supported)
+    earth.update(0, 0, 'descent', 0, 0, innerWidth / innerHeight, reduced);
+    try { await (renderer as any).compileAsync?.(earth.scene, earth.camera); } catch { /* first draw compiles */ }
     canvas.classList.add('is-ready');
     root.classList.add('stage-ready');
     started = true;
     setTimeout(() => { canvas.style.transition = 'opacity .35s linear'; }, 1600);
     await loadPhoto();
     await earth.upgrade();
-  }).catch(() => { root.classList.remove('has-webgl'); });
+  }).catch(() => goStatic('assets'));
 
-  addEventListener('resize', resize);
+  addEventListener('resize', onResize);
+  addEventListener('orientationchange', () => window.setTimeout(() => resize(true), 250));
   new ResizeObserver(() => measure()).observe(document.body);
-  resize();
+  resize(true);
+
+  // ---- WebGL context loss: show the stills, resume when the context comes back
+  let lost = false;
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; root.classList.add('stage-lost'); }, false);
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; root.classList.remove('stage-lost'); resize(true); }, false);
 
   // ---- frame loop with adaptive resolution
-  let last = performance.now(), acc = 0, frames = 0, hudT = 0, restFrames = 0, sm = { dP: 0, q: 0, lab: 0 };
+  let last = performance.now(), acc = 0, frames = 0, hudT = 0, restFrames = 0, slowChecks = 0, first = true;
+  const sm = { dP: 0, q: 0, lab: 0 };
+  let stopped = false;
   let visible = true;
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
 
@@ -181,13 +248,15 @@ export function startExperience() {
   };
 
   const loop = (now: number) => {
+    if (stopped) return;
     requestAnimationFrame(loop);
-    if (!visible || !started) { last = now; return; }
+    if (!visible || !started || lost) { last = now; return; }
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
 
-    // targets from scroll, eased for inertia
+    // targets from scroll, eased for inertia (no easing on the first frame: deep links and reloads start in place)
     const tP = prog('descent'), tQ = prog('photo');
     const labIn = smooth(0.15, 0.7, enter('lab'));
+    if (first) { sm.dP = tP; sm.q = tQ; sm.lab = labIn; first = false; }
     const k = 1 - Math.exp(-dt * (reduced ? 30 : 6));
     sm.dP += (tP - sm.dP) * k; sm.q += (tQ - sm.q) * k; sm.lab += (labIn - sm.lab) * k;
     px += (ptx - px) * (1 - Math.exp(-dt * 3)); py += (pty - py) * (1 - Math.exp(-dt * 3));
@@ -204,40 +273,41 @@ export function startExperience() {
     const veil = midFlow ? smooth(0.25, 0.85, labOut) : inAscent ? 1 - smooth(0.0, 0.55, aIn) : 0;
     canvas.style.opacity = String(1 - 0.9 * veil);
     if (hud.root) hud.root.style.opacity = String(Math.max(0, 1 - veil * 1.6));
-    if (veil > 0.995) { restFrames++; if (restFrames > 3) return; } else restFrames = 0;
+    if (veil > 0.995) { restFrames++; if (restFrames > 3) { acc = 0; frames = 0; return; } } else restFrames = 0;
     const dim = 0;
 
     const aspect = W / H;
-    // Earth scene: descent or ascent (the ascent starts low and climbs back to orbit)
-    const needEarth = mixB < 0.999;
-    if (needEarth && earth.ready) {
+    // exactly one scene is rendered per frame
+    const showPhoto = !!photo?.ready && mixB >= 0.5;
+    const flashing = flash > 0.05;
+    const dip = flashing ? 0 : 1 - Math.min(1, Math.abs(mixB - 0.5) * 4);   // dip to black around a switch
+    const needPhoto = showPhoto;
+    if (showPhoto && photo) {
+      photo.update(dt, sm.q, sm.lab, px, py, aspect, reduced);
+      renderer.setRenderTarget(rtA); renderer.render(photo.scene, photo.camera);
+    } else if (earth.ready) {
       if (inAscent) earth.update(dt, 1 - smooth(0.0, 0.95, aP * 1.15 + aIn * 0.2), 'ascent', px, py, aspect, reduced);
       else if (midFlow) earth.update(dt, 0.9, 'ascent', px, py, aspect, reduced);
       else earth.update(dt, sm.dP, 'descent', px, py, aspect, reduced);
       renderer.setRenderTarget(rtA); renderer.render(earth.scene, earth.camera);
     }
-    const needPhoto = mixB > 0.001 && photo.ready;
-    if (needPhoto) {
-      photo.update(dt, sm.q, sm.lab, px, py, aspect, reduced);
-      renderer.setRenderTarget(rtB); renderer.render(photo.scene, photo.camera);
-    }
     if (tagRoot) {
       const op = needPhoto ? smooth(0.56, 0.62, sm.q) * (1 - smooth(0.9, 0.97, sm.q)) * (1 - sm.lab) * mixB : 0;
       tagRoot.style.opacity = op.toFixed(3);
       if (op > 0.001) for (const t of tags) {
-        const r = photo.project(t.u, t.v, t.z, W, H);
+        const r = photo!.project(t.u, t.v, t.z, W, H);
         t.el.style.transform = `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0)`;
         t.el.style.visibility = r.ok ? 'visible' : 'hidden';
       }
     }
-    renderBloom(needPhoto && mixB > 0.5 ? rtB : rtA);
+    renderBloom(rtA);
     const cu = comp.m.uniforms;
-    cu.uMixB.value = needPhoto ? mixB : 0;
+    cu.uMixB.value = 0;
     cu.uFlash.value = flash;
-    cu.uDim.value = dim;
+    cu.uDim.value = Math.max(dim, dip * (inAscent || midFlow || mixB > 0.02 ? 1 : 0));
     cu.uTime.value = now / 1000;
     cu.uGrain.value = reduced ? 0.0 : 0.03;
-    cu.uBloomK.value = needPhoto && mixB > 0.5 ? 0.25 : 0.6;
+    cu.uBloomK.value = showPhoto ? 0.25 : 0.6;
     renderer.setRenderTarget(null);
     renderer.render(comp.s, orthoCam);
 
@@ -248,7 +318,8 @@ export function startExperience() {
       if (hud.alt && hud.pos) {
         if (mixB > 0.5) {
           hud.alt.innerHTML = lang === 'fr' ? `Profondeur <b>Z ∈ [2,2 ; 45] m</b> (estimation monoculaire)` : `Depth <b>Z ∈ [2.2, 45] m</b> (monocular estimate)`;
-          hud.pos.innerHTML = lang === 'fr' ? `Couches <b>3</b> · relief <b>${fmt(photo.hud.amount * 100)} %</b>` : `Layers <b>3</b> · relief <b>${fmt(photo.hud.amount * 100)}%</b>`;
+          const amt = photo?.hud.amount ?? 0;
+          hud.pos.innerHTML = lang === 'fr' ? `Couches <b>3</b> · relief <b>${fmt(amt * 100)} %</b>` : `Layers <b>3</b> · relief <b>${fmt(amt * 100)}%</b>`;
         } else {
           const h = earth.hud;
           hud.alt.innerHTML = `${lang === 'fr' ? 'Altitude' : 'Alt'} <b>${fmt(h.altKm)} km</b>`;
@@ -257,12 +328,15 @@ export function startExperience() {
       }
     }
 
-    // adaptive resolution: keep frame time near the display budget
+    // adaptive resolution from observed frame time; persistent slowness at the floor -> static stills
     acc += dt; frames++;
     if (acc > 1.5) {
       const ft = acc / frames;
-      if (ft > 0.026 && dpr > 0.75) { dpr = Math.max(0.75, dpr * 0.8); resize(); }
-      else if (ft < 0.0125 && dpr < Math.min(devicePixelRatio || 1, maxDpr)) { dpr = Math.min(maxDpr, devicePixelRatio || 1, dpr * 1.15); resize(); }
+      const ceiling = capDpr(W, H, Math.min(devicePixelRatio || 1, maxDpr));
+      if (ft > 0.026 && dpr > 0.6) { dpr = Math.max(0.6, dpr * 0.8); resize(true); }
+      else if (ft < 0.0125 && dpr < ceiling) { dpr = Math.min(ceiling, dpr * 1.15); resize(true); }
+      slowChecks = ft > 0.055 && dpr <= 0.61 ? slowChecks + 1 : 0;
+      if (slowChecks >= 3) { stopped = true; goStatic('slow'); }
       acc = 0; frames = 0;
     }
   };

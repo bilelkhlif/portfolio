@@ -24,6 +24,21 @@ npm run dev        # http://localhost:4321/portfolio/
 npm run build      # -> dist/
 ```
 
+## Test
+
+Playwright regression suite (`tests/`): every page in both languages, direct section links, reload and
+back/forward, language switching, the interactive demos, video comparators, mobile menu, reduced motion,
+no-WebGL and lost-context fallbacks, failed media, throttled network, 17 viewport sizes and screenshot
+baselines. Projects: Chrome, Edge, Firefox, WebKit, Pixel 7 (Chrome), iPhone 14 and iPad (WebKit emulation).
+
+```bash
+npx playwright install firefox webkit          # once
+npm run build && npx playwright test           # against the local production build
+BASE_URL=https://bilelkhlif.github.io/portfolio/ npx playwright test   # against the live site
+```
+
+Device projects are emulations in desktop engines, not physical phones.
+
 ## Deploy
 
 GitHub Pages serves the `gh-pages` branch. `scripts/deploy.sh` builds the site and commits `dist/` to that branch.

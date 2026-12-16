@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { earthVert, earthFrag, cloudFrag, atmoVert, atmoFrag, starVert, starFrag } from './shaders';
 import { sunAndSidereal, dirLatLon, bvToRgb } from './astro';
+import { loadTexture, idle } from './texture';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const R_ATM = 1.03;
@@ -25,7 +26,6 @@ export class EarthScene {
   private stars?: THREE.Points;
   private sky = new THREE.Group();
   private tmp = { x: 0, y: 0, z: 0 };
-  private loader = new THREE.TextureLoader();
   private time = 0;
   private drift = 0;
   private intro = 0;
@@ -81,13 +81,10 @@ export class EarthScene {
     return { date: d, decl: s.decl, lon: s.subsolarLon };
   }
 
-  private tex(url: string, srgb = false) {
-    return new Promise<THREE.Texture>((res, rej) => this.loader.load(url, (t) => {
-      t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-      t.colorSpace = srgb ? THREE.NoColorSpace : THREE.NoColorSpace; // shaders linearise explicitly
-      t.wrapS = THREE.RepeatWrapping;
-      res(t);
-    }, undefined, rej));
+  private async tex(url: string) {
+    const t = await loadTexture(url, this.renderer);
+    t.wrapS = THREE.RepeatWrapping;
+    return t;
   }
 
   /** Fast first frame: 1K maps (~200 KB). */
@@ -104,13 +101,17 @@ export class EarthScene {
   /** Progressive sharpening, capped by GPU tier and by the measured network. */
   async upgrade() {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean; downlink?: number; effectiveType?: string } }).connection;
-    let target = this.tier === 2 ? 4096 : this.tier === 1 ? 2048 : 1024;
+    // 2K is ~1:1 with the on-screen globe; 4K maps caused multi-hundred-ms GPU upload stalls
+    let target = this.tier >= 1 ? 2048 : 1024;
+    target = Math.min(target, this.renderer.capabilities.maxTextureSize);
     if (conn?.saveData || /(^|-)2g|slow-2g/.test(conn?.effectiveType ?? '')) target = 1024;
     else if (conn?.downlink !== undefined && conn.downlink < 3) target = Math.min(target, 2048);
     const steps = [2048, 4096].filter((r) => r <= target);
     for (const r of steps) {
       try {
         const [d2, n2, c2] = await Promise.all([this.tex(`${BASE}/textures/earth/day-${r}.webp`), this.tex(`${BASE}/textures/earth/lights-${r}.webp`), this.tex(`${BASE}/textures/earth/clouds-${r}.webp`)]);
+        // upload one map per idle slot so a big texture never lands in the middle of a scroll
+        for (const t of [d2, n2, c2]) { await idle(); this.renderer.initTexture(t); }
         this.apply(d2, n2, c2);
       } catch { break; }
     }

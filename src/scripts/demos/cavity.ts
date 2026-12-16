@@ -151,16 +151,24 @@ export function initCavity(root: HTMLElement) {
   playBtn.addEventListener('click', () => { running = !running; label(); });
   label();
 
-  let inView = false;
-  new IntersectionObserver((e) => { inView = e[0].isIntersecting; }, { rootMargin: '100px' }).observe(root);
-  addEventListener('resize', size);
-  size(); setRe(); reset(); draw();
-  const loop = () => {
+  let inView = false, sized = false;
+  // size lazily: measuring at start-up would force a layout of the whole page before first paint
+  new IntersectionObserver((e) => {
+    inView = e[0].isIntersecting;
+    if (inView && !sized) { sized = true; size(); draw(); }
+  }, { rootMargin: '300px' }).observe(root);
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = window.setTimeout(() => { size(); draw(); }, 150); });
+  setRe(); reset();
+  // main-thread budget adapts to the observed frame interval so scrolling never stutters
+  let budget = 4, lastT = performance.now();
+  const loop = (now: number) => {
     requestAnimationFrame(loop);
-    if (!inView || !running) return;
+    const frame = now - lastT; lastT = now;
+    if (!inView || !running || document.hidden) return;
+    if (frame > 24) budget = Math.max(1.2, budget * 0.8); else if (frame < 17.5) budget = Math.min(5, budget + 0.1);
     const t0 = performance.now();
     let n = 0;
-    while (n < 10 && performance.now() - t0 < 7) { solveStep(); n++; }
+    while (n < 10 && (n === 0 || performance.now() - t0 < budget)) { solveStep(); n++; }
     draw();
   };
   requestAnimationFrame(loop);

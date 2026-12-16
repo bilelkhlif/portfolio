@@ -28,15 +28,9 @@ const nf = (v: number, d = 0) => v.toLocaleString(fr ? 'fr-FR' : 'en-GB', { mini
 const q = (gb as any).quality;
 ---
 <Base lang={lang} title={title} description={description} path="" current="home" immersive>
-  <Fragment slot="head">
-    <link rel="preload" as="image" href={asset('textures/earth/day-1024.webp')} crossorigin="anonymous" fetchpriority="high" />
-    <link rel="preload" as="image" href={asset('textures/earth/lights-1024.webp')} crossorigin="anonymous" />
-    <link rel="preload" as="image" href={asset('textures/earth/clouds-1024.webp')} crossorigin="anonymous" />
-    <link rel="preload" as="fetch" href={asset('data/stars.bin')} crossorigin="anonymous" />
-  </Fragment>
   <Fragment slot="stage">
     <canvas id="stage" aria-hidden="true"></canvas>
-    <div class="stage-fallback" aria-hidden="true"><img src={asset('media/earth-poster.webp')} alt="" width="1600" height="1000" /></div>
+    <div class="stage-fallback" aria-hidden="true"><img src={asset('media/earth-poster.webp')} alt="" width="1600" height="1000" fetchpriority="high" decoding="async" /></div>
     <div class="stage-veil" aria-hidden="true"></div>
     <div class="depth-tags" data-depth-tags aria-hidden="true">
       <span data-uv="0.603,0.477,2.72"><b>{tr('subject', 'sujet')}</b> 2.7 m</span>
@@ -59,9 +53,10 @@ const q = (gb as any).quality;
             <span class="reveal-line"><span>{tr('passes through', 'traverse')}</span></span><br />
             <span class="reveal-line"><span class="em-serif">{tr('an atmosphere.', 'une atmosphère.')}</span></span>
           </h1>
-          <p class="lede fade-in">{tr(
+          <p class="lede lede--long fade-in">{tr(
             'I model what happens on the way: physics-based simulation of dust, heat shimmer, rain and motion for aerial cameras; numerical solvers paired with neural surrogates; and measurements that hold up to statistics. I am looking for a research internship (February–September 2027) and, after it, a PhD.',
             'Je modélise ce qui arrive en chemin : simulation physique de la poussière, de la turbulence, de la pluie et du bougé pour les caméras aériennes ; solveurs numériques couplés à des substituts neuronaux ; et des mesures qui résistent aux statistiques. Je cherche un stage de recherche (février–septembre 2027), puis une thèse.')}</p>
+          <p class="lede lede--short fade-in">{tr('Physics-based simulation of how dust, heat, rain and motion degrade aerial images; solvers with neural surrogates. Seeking a research internship (Feb–Sep 2027), then a PhD.', 'Simulation physique des dégradations d’images aériennes par la poussière, la chaleur, la pluie et le bougé ; solveurs et substituts neuronaux. Je cherche un stage de recherche (fév.–sept. 2027), puis une thèse.')}</p>
           <div class="hero__ctas fade-in">
             <a class="btn btn--primary" href="#ground">{tr('Begin the descent', 'Commencer la descente')} <span class="arrow" aria-hidden="true">↓</span></a>
             <a class="btn" href={href('research/', lang)}>{tr('Skip to the research index', 'Aller à l’index des travaux')} <span class="arrow" aria-hidden="true">→</span></a>
@@ -73,7 +68,7 @@ const q = (gb as any).quality;
         </div>
         <div class="hero__scroll" aria-hidden="true">{tr('Scroll', 'Défiler')}<i></i></div>
       </div>
-      <div class="wrap steps" style="padding-top:20vh;gap:85vh">
+      <div class="wrap steps steps--orbit">
         <div class="panel step rv">
           <p class="chapter__num">00 — {tr('Orbit', 'Orbite')}</p>
           <h2 class="h-m" style="margin-top:10px">{tr('The view from above is already an inference.', 'La vue d’en haut est déjà une inférence.')}</h2>
@@ -96,7 +91,7 @@ const q = (gb as any).quality;
 
     <!-- 01 — GROUND TRUTH: the photograph acquires depth -->
     <section id="ground" class="chapter" data-scene="photo" style="height:560vh" aria-labelledby="ground-title">
-      <div class="wrap steps" style="padding-top:40vh;gap:78vh">
+      <div class="wrap steps steps--ground">
         <div class="panel step rv">
           <p class="chapter__num">01 — {tr('Ground truth', 'Vérité terrain')}</p>
           <h2 id="ground-title" class="h-l" style="margin-top:10px">{tr('A photograph, given depth.', 'Une photographie, rendue à sa profondeur.')}</h2>
@@ -147,6 +142,7 @@ const q = (gb as any).quality;
           <p class="chapter__num">02 — {tr('The sky between', 'Le ciel entre les deux')}</p>
           <h2 id="lab-title" class="h-m">{tr('Degrade this photograph with physics', 'Dégrader cette photo avec la physique')}</h2>
           <span class="label-illustrative">{tr('Illustrative browser simulation · GLSL', 'Simulation illustrative · GLSL')}</span>
+          <p class="small muted static-note">{tr('This device shows still images instead of the real-time scene; the equations and the research outputs below are unchanged.', 'Cet appareil affiche des images fixes au lieu de la scène en temps réel ; les équations et les résultats de recherche ci-dessous restent identiques.')}</p>
           <div class="seg" role="group" aria-label={tr('Degradation channel', 'Canal de dégradation')}>
             <button type="button" data-lab-mode="1" aria-pressed="true">{tr('Dust', 'Poussière')}</button>
             <button type="button" data-lab-mode="2" aria-pressed="false">{tr('Heat shimmer', 'Turbulence')}</button>
@@ -432,7 +428,7 @@ const q = (gb as any).quality;
 
     <!-- 07 — ASCENT / CONTACT -->
     <section id="contact" class="chapter" data-scene="ascent" style="min-height:200vh" aria-labelledby="contact-title">
-      <div class="wrap" style="position:sticky;top:0;min-height:100vh;display:flex;align-items:center;padding-top:var(--nav-h)">
+      <div class="wrap contact-stage">
         <div class="contact" style="width:100%">
           <div class="panel" style="max-width:720px">
             <p class="chapter__num">07 — {tr('Next: research', 'La suite : la recherche')}</p>
@@ -461,7 +457,20 @@ const q = (gb as any).quality;
     const th = document.querySelector<HTMLElement>('[data-thermal]');
     if (th) initThermal(th);
     if (document.documentElement.classList.contains('has-webgl')) {
-      import('../scripts/experience/index').then((m) => m.startExperience());
+      // start the WebGL experience after first paint, at the first idle moment (text and stills come first)
+      let booted = false;
+      const boot = () => {
+        if (booted) return; booted = true;
+        import('../scripts/experience/index').then((m) => m.startExperience()).catch(() => document.documentElement.classList.add('stage-static', 'stage-compact'));
+      };
+      const ric = (window as any).requestIdleCallback as undefined | ((cb: () => void, o?: { timeout: number }) => void);
+      const soon = () => (ric ? ric(boot, { timeout: 600 }) : setTimeout(boot, 50));
+      // the identical still is on screen meanwhile; start on the first interaction or once the page is quiet
+      const coarse = matchMedia('(pointer: coarse)').matches;
+      ['scroll', 'pointerdown', 'touchstart', 'keydown', 'wheel'].forEach((t) => addEventListener(t, soon, { once: true, passive: true }));
+      const later = () => setTimeout(soon, coarse ? 2500 : 900);
+      if (location.hash) soon();
+      else if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
     }
   </script>
 </Base>
