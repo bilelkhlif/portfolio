@@ -439,3 +439,7 @@ html:not(.has-webgl) #lab > .wrap, html:not(.has-webgl) #contact > .wrap { posit
 .depth-tags i { font-style: normal; color: var(--ink-3); }
 .depth-tags span { background: none; }
 .depth-tags span > * , .depth-tags span { text-shadow: 0 1px 8px rgba(0,0,0,.9); }
+
+.heat-legend { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 10px; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-bottom: 8px; }
+.heat-legend i { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #338ced, #38383c 50%, #e76624); grid-column: 2; }
+.heat-legend span:first-child { grid-column: 1; }

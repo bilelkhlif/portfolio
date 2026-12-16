@@ -203,6 +203,7 @@ export function startExperience() {
     // between the lab and the ascent the stage rests behind the content
     const veil = midFlow ? smooth(0.25, 0.85, labOut) : inAscent ? 1 - smooth(0.0, 0.55, aIn) : 0;
     canvas.style.opacity = String(1 - 0.9 * veil);
+    if (hud.root) hud.root.style.opacity = String(Math.max(0, 1 - veil * 1.6));
     if (veil > 0.995) { restFrames++; if (restFrames > 3) return; } else restFrames = 0;
     const dim = 0;
 
@@ -244,7 +245,6 @@ export function startExperience() {
     hudT += dt;
     if (hudT > 0.12) {
       hudT = 0;
-      if (hud.root) hud.root.style.opacity = midFlow ? '0' : '1';
       if (hud.alt && hud.pos) {
         if (mixB > 0.5) {
           hud.alt.innerHTML = lang === 'fr' ? `Profondeur <b>Z ∈ [2,2 ; 45] m</b> (estimation monoculaire)` : `Depth <b>Z ∈ [2.2, 45] m</b> (monocular estimate)`;

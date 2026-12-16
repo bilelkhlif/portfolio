@@ -96,7 +96,7 @@ export function initThermal(root: HTMLElement) {
     // diverging around the indoor set-point (21 °C): cold = blue, warm = orange, neutral grey midpoint
     for (let c = 0; c < cols; c++) for (let j = 0; j < rows; j++) {
       const T = r.field[c][j];
-      const t = Math.max(-1, Math.min(1, (T - 13) / 9));
+      const t = Math.max(-1, Math.min(1, (T - 13) / 8));
       const neutral = [56, 56, 60], cold = [51, 140, 237], warm = [231, 102, 36];
       const tgt = t < 0 ? cold : warm, a = Math.abs(t);
       const o = (j * cols + c) * 4;

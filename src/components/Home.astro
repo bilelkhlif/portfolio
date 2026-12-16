@@ -296,7 +296,8 @@ const q = (gb as any).quality;
           <div class="demo rv" data-thermal>
             <div class="demo__head"><h3>{tr('Heat through a four-layer wall', 'La chaleur à travers une paroi à quatre couches')}</h3><span class="label-research">{tr('Live solver', 'Solveur en direct')}</span></div>
             <div class="demo__body">
-              <canvas data-heat style="width:100%;height:170px" role="img" aria-label={tr('Temperature through the wall over four simulated days: blue is colder, orange warmer than 13 °C.', 'Température dans l’épaisseur de la paroi sur quatre jours simulés : bleu plus froid, orange plus chaud que 13 °C.')}></canvas>
+              <div class="heat-legend" aria-hidden="true"><span>{tr('exterior', 'extérieur')} ↑</span><i></i><span>≤ 5 °C</span><span>13 °C</span><span>21 °C</span></div>
+              <canvas data-heat style="width:100%;height:170px" role="img" aria-label={tr('Temperature through the wall over four simulated days: blue near 5 °C, grey 13 °C, orange near 21 °C.', 'Température dans l’épaisseur de la paroi sur quatre jours simulés : bleu vers 5 °C, gris 13 °C, orange vers 21 °C.')}></canvas>
               <canvas data-plot style="width:100%;height:130px;margin-top:8px;background:none" role="img" aria-label={tr('Heat flux into the room over four days.', 'Flux de chaleur vers la pièce sur quatre jours.')}></canvas>
               <div class="demo__controls">
                 <div class="range"><label for="th"><span>{tr('Insulation thickness', 'Épaisseur d’isolant')}</span><output data-th-out>10 cm</output></label><input id="th" class="slider" type="range" min="5" max="16" value="10" step="1" data-th /></div>
