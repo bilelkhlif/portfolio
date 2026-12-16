@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/fr/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/research/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/research/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/research/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/fr/research/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/research/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/research/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/cesbio/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/cesbio/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/cesbio/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/fr/cesbio/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/cesbio/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/cesbio/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/onera/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/onera/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/onera/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/fr/onera/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/onera/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/onera/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/projects/blur-uav/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/blur-uav/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/blur-uav/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/fr/projects/blur-uav/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/blur-uav/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/blur-uav/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/projects/greenbench/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/greenbench/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/greenbench/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/fr/projects/greenbench/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/greenbench/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/greenbench/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/projects/cfd-lstm/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/cfd-lstm/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/cfd-lstm/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/fr/projects/cfd-lstm/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/cfd-lstm/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/cfd-lstm/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/projects/thermal-surrogate/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/thermal-surrogate/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/thermal-surrogate/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/fr/projects/thermal-surrogate/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/thermal-surrogate/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/thermal-surrogate/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/projects/visual-odometry/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/visual-odometry/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/visual-odometry/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/fr/projects/visual-odometry/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/visual-odometry/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/visual-odometry/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/projects/football-ar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/football-ar/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/football-ar/"/>
+  </url>
+  <url>
+    <loc>https://bilelkhlif.github.io/portfolio/fr/projects/football-ar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bilelkhlif.github.io/portfolio/projects/football-ar/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bilelkhlif.github.io/portfolio/fr/projects/football-ar/"/>
+  </url>
+</urlset>
