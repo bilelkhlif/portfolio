@@ -554,6 +554,11 @@ img { height: auto; }
 .stage-fallback img { height: auto; }
 @media (max-aspect-ratio: 9/10) { .stage-fallback img { width: 150vw; max-width: none; right: -25vw; top: 64%; } }
 html.cv-off .flow { content-visibility: visible; }
+/* overview: sections below the first screen skip layout until they approach the viewport */
+@supports (overflow-anchor: auto) and (content-visibility: auto) {
+  .ov-section:not(#projects) { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
+}
+html.cv-off .ov-section { content-visibility: visible; }
 
 /* portrait screens: a vertical composition — copy at the top, the planet rising underneath */
 @media (max-aspect-ratio: 9/10) {
@@ -631,7 +636,7 @@ html.cv-off .flow { content-visibility: visible; }
 .paths span { display: block; margin-top: 4px; color: var(--ink-3); font-size: 13.5px; line-height: 1.4; }
 @media (max-width: 900px) { .paths { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .paths { grid-template-columns: minmax(0, 1fr); } }
-.ov-section { margin-bottom: 84px; scroll-margin-top: calc(var(--nav-h) + 16px); }
+.ov-section { margin-bottom: 84px; }
 .ov-head { margin-bottom: 26px; max-width: 78ch; }
 .ov-head h2 { margin: 8px 0 10px; }
 .ov-section h3.h-s { margin-bottom: 12px; }

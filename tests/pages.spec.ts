@@ -123,3 +123,15 @@ test('shared links keep working: briefs and the /projects/ shortcut', async ({ p
   await page.goto('fr/projects/');
   await expect(page).toHaveURL(/\/fr\/research\/#projects$/);
 });
+
+test('audience links land exactly on their overview section', async ({ page }) => {
+  for (const id of ['research', 'engineering', 'aerospace', 'graduate', 'about', 'projects']) {
+    await page.goto(`research/#${id}`);
+    await page.waitForTimeout(500);
+    await expect.poll(async () => Math.abs(await page.evaluate((i) => document.getElementById(i)!.getBoundingClientRect().top, id)), { timeout: 5000 }).toBeLessThan(140);
+  }
+  // in-page: the pathway cards scroll to their section
+  await page.goto('research/');
+  await page.click('.paths a[href="#graduate"]');
+  await expect.poll(async () => Math.abs(await page.evaluate(() => document.getElementById('graduate')!.getBoundingClientRect().top)), { timeout: 5000 }).toBeLessThan(140);
+});

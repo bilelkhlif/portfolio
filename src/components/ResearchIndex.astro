@@ -51,7 +51,7 @@ const caseLink = (slug: string) => P(`projects/${slug}/`);
         <div class="grid-3 work">
           {featured.map((p) => (
             <article class="card work__card">
-              {p.thumb && <figure><img src={asset(p.thumb)} alt="" loading="lazy" decoding="async" width="640" height="360" /></figure>}
+              {p.thumb && <figure><img src={asset('media/thumbs/' + p.thumb.split('/').pop())} alt="" loading="lazy" decoding="async" width="640" height="360" /></figure>}
               <p class="meta">{p.year} · {p.context[lang]}</p>
               <h3><a href={caseLink(p.slug)}>{p.title[lang]}</a></h3>
               <p>{p.short[lang]}</p>
