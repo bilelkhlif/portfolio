@@ -2,8 +2,7 @@ import { test, expect, chromium } from '@playwright/test';
 import { watch, overflow } from './helpers';
 
 // Engine-specific launches: only run once (Chrome project) to avoid duplicates.
-test.describe('graceful degradation', () => {
-  test.beforeEach(({}, info) => { test.skip(info.project.name !== 'chrome', 'runs in the chrome project only'); });
+test.describe('graceful degradation', { tag: '@chrome' }, () => {
 
   test('without WebGL: complete static site, no blank screens', async ({ baseURL }) => {
     const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-3d-apis'] });

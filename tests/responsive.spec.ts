@@ -8,14 +8,11 @@ const SIZES: [number, number][] = [
   [568, 320], [667, 375], [844, 390], [932, 430], [1024, 1366],
 ];
 
-test.describe('responsive layouts', () => {
-  test.beforeEach(({}, info) => {
-    // the full size matrix runs on the three desktop engines; device projects cover their own sizes
-    test.skip(!['chrome', 'firefox', 'webkit'].includes(info.project.name), 'desktop engines only');
-  });
+// the full size matrix runs on the three desktop engines (very large sizes on chrome only);
+// device projects cover their own sizes. Tags select projects in playwright.config.ts.
+test.describe('responsive layouts', { tag: '@desktop-engines' }, () => {
   for (const [w, h] of SIZES) {
-    test(`${w}x${h}`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'chrome' && w >= 2560, 'very large sizes: chrome only');
+    test(`${w}x${h}`, { tag: w >= 2560 ? ['@chrome'] : [] }, async ({ page }, info) => {
       const problems = watch(page);
       await page.setViewportSize({ width: w, height: h });
       await page.goto('');
@@ -61,8 +58,7 @@ test.describe('responsive layouts', () => {
   });
 });
 
-test.describe('visual regression (static pages)', () => {
-  test.beforeEach(({}, info) => { test.skip(!['chrome', 'webkit', 'iphone-webkit'].includes(info.project.name), 'baseline engines'); });
+test.describe('visual regression (static pages)', { tag: '@baseline' }, () => {
   test('research index', async ({ page }) => {
     await page.goto('research/');
     await page.evaluate(() => document.fonts.ready);

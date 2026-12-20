@@ -68,4 +68,3 @@ export async function attachShot(page: Page, info: TestInfo, name: string) {
   await info.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
 }
 
-export const isMobileProject = (info: TestInfo) => /android|iphone/.test(info.project.name);

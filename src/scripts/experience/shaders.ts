@@ -197,14 +197,11 @@ void main(){
 export const photoFrag = /* glsl */ `
 precision highp float;
 uniform sampler2D uColor; uniform sampler2D uMask; uniform int uChannel;
-uniform float uTime; uniform int uMode; uniform float uStrength; uniform float uScan; uniform float uDepthView;
-uniform float uExposure; uniform float uEdgeFade; uniform float uFlat; uniform float uAmount; uniform vec4 uBand;
+uniform float uTime; uniform int uMode; uniform float uStrength;
+uniform float uExposure; uniform float uFlat; uniform float uAmount; uniform vec4 uBand; uniform vec4 uWin; uniform float uWinR;
 in vec2 vUv; in float vZ; in float vTear;
 out vec4 fragColor;
 ${common}
-vec3 inferno(float t){ t = clamp(t,0.0,1.0);
-  vec3 c0 = vec3(0.0002,0.0016,-0.0194), c1 = vec3(0.1065,0.5639,3.9327), c2 = vec3(11.6025,-3.9729,-15.9424), c3 = vec3(-41.7040,17.4364,44.3541), c4 = vec3(77.1629,-33.4023,-81.8073), c5 = vec3(-71.3194,32.6261,73.2095), c6 = vec3(25.1311,-12.2425,-23.0703);
-  return clamp(c0+t*(c1+t*(c2+t*(c3+t*(c4+t*(c5+t*c6))))), 0.0, 1.0); }
 vec3 samp(vec2 uv, float lod){ return srgbToLinear(textureLod(uColor, uv, lod).rgb); }
 void main(){
   float alpha = 1.0;
@@ -260,20 +257,16 @@ void main(){
   } else {
     col = samp(uv, 0.0);
   }
-  // depth visualisation and scanning iso-depth line
-  float zn = clamp((log(Z) - log(2.0)) / (log(60.0) - log(2.0)), 0.0, 1.0);
-  if (uDepthView > 0.001) col = mix(col, srgbToLinear(inferno(1.0 - zn)), uDepthView);
   col = max(col, vec3(0.0));
-  if (uScan > 0.0) {
-    float sz = mix(log(2.0), log(62.0), uScan);
-    float dz = abs(log(Z) - sz);
-    float line = exp(-dz*dz / 0.0009);
-    col += vec3(0.45, 0.85, 1.4) * line * 1.6;
-    col *= mix(1.0, 0.55, smoothstep(0.0, 0.15, log(Z) - sz) * 0.6 * step(0.001, uScan));
+  // the photograph sits in a fixed rounded window (buffer pixels, y up), slightly inside its own
+  // border, so the few-centimetre parallax never shows an edge, a hole or a torn outline
+  if (uWin.z > uWin.x) {
+    vec2 c = 0.5 * (uWin.xy + uWin.zw), h = 0.5 * (uWin.zw - uWin.xy);
+    vec2 q = abs(gl_FragCoord.xy - c) - h + uWinR;
+    float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uWinR;
+    alpha *= clamp(0.5 - sd, 0.0, 1.0);
+    if (alpha < 0.002) discard;
   }
-  // soft fade at the frame borders so the photograph floats in space
-  vec2 ef = smoothstep(vec2(0.0), vec2(uEdgeFade, uEdgeFade*0.47), vUv) * smoothstep(vec2(0.0), vec2(uEdgeFade, uEdgeFade*0.47), 1.0 - vUv);
-  alpha *= ef.x * ef.y;
   // portrait band window (buffer pixels, y up): soft fade at its top and bottom edges
   if (uBand.w > 0.5) { float fy = gl_FragCoord.y; alpha *= smoothstep(uBand.y, uBand.y + uBand.z, fy) * (1.0 - smoothstep(uBand.x - uBand.z, uBand.x, fy)); }
   fragColor = vec4(col * uExposure * alpha, alpha);

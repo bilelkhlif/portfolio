@@ -37,7 +37,10 @@ npm run build && npx playwright test           # against the local production bu
 BASE_URL=https://bilelkhlif.github.io/portfolio/ npx playwright test   # against the live site
 ```
 
-Device projects are emulations in desktop engines, not physical phones.
+Device projects are emulations in desktop engines, not physical phones. Tests that only apply to some
+projects carry a tag (`@chrome`, `@desktop-engines`, `@baseline`, `@phone`, `@not-phone`); each project's
+`grepInvert` in `playwright.config.ts` leaves the others out, so they are not scheduled rather than reported
+as skipped.
 
 ## Deploy
 

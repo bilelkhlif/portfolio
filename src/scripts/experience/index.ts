@@ -349,8 +349,9 @@ export async function startExperience() {
     px += (ptx - px) * (1 - Math.exp(-dt * 3)); py += (pty - py) * (1 - Math.exp(-dt * 3));
 
     const pEnter = enter('photo');
-    const flash = reduced ? 0 : smooth(0.86, 0.995, sm.dP) * (1 - smooth(0.5, 0.95, pEnter));
-    let mixB = smooth(0.42, 0.52, pEnter);
+    // a short, soft cloud passage (never pure white) that hides the switch to the photograph
+    const flash = reduced ? 0 : 0.82 * smooth(0.9, 0.99, sm.dP) * (1 - smooth(0.16, 0.44, pEnter));
+    let mixB = smooth(0.08, 0.14, pEnter);
     const labOut = exit('lab');
     mixB *= 1 - smooth(0.05, 0.7, labOut);
     const aIn = enter('ascent'), aP = prog('ascent');
@@ -378,8 +379,11 @@ export async function startExperience() {
     if (showPhoto && photo) {
       // keep the photograph clear of the text column (desktop); portrait layouts put panels over it
       const safeLeft = layout.portrait ? 0 : (sm.lab > 0.5 ? layout.labRight : layout.groundRight) + layout.gap;
-      const region = layout.portrait ? smoothBand(band(groundCards, labCard), dt) : undefined;
-      photo.update(dt, sm.q, sm.lab, px, py, aspect, reduced, safeLeft, W, H, region);
+      // the framing eases toward the free band; the visible area is clipped to the band as it is right now,
+      // so a card moving in (fast scroll, slow device) never shows the photograph through it
+      const rawBand = layout.portrait ? band(groundCards, labCard) : undefined;
+      const region = rawBand ? smoothBand(rawBand, dt) : undefined;
+      photo.update(dt, sm.q, sm.lab, px, py, aspect, reduced, safeLeft, W, H, region, rawBand);
       renderer.setRenderTarget(rtA); renderer.render(photo.scene, photo.camera);
     } else if (earth.ready) {
       if (inAscent) earth.update(dt, 1 - smooth(0.0, 0.95, aP * 1.15 + aIn * 0.2), 'ascent', px, py, W, H, compFor('ascent', dt), reduced);
@@ -388,8 +392,11 @@ export async function startExperience() {
       renderer.setRenderTarget(rtA); renderer.render(earth.scene, earth.camera);
     }
     if (tagRoot) {
-      const op = needPhoto ? smooth(0.56, 0.62, sm.q) * (1 - smooth(0.9, 0.97, sm.q)) * (1 - sm.lab) * mixB : 0;
+      // readings need room: compact labels on small photo windows, none when the window is tiny
+      const fw = photo ? photo.frame.right - photo.frame.left : 0;
+      const op = needPhoto && fw >= 180 ? smooth(0.56, 0.62, sm.q) * (1 - smooth(0.9, 0.97, sm.q)) * (1 - sm.lab) * mixB : 0;
       tagRoot.style.opacity = op.toFixed(3);
+      tagRoot.classList.toggle('compact', fw < 300);
       if (op > 0.001) for (const t of tags) {
         const r = photo!.project(t.u, t.v, t.z, W, H);
         t.el.style.transform = `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0)`;

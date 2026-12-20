@@ -76,8 +76,8 @@ const q = (gb as any).quality;
             'A satellite or a drone never sees the ground directly: it sees light that was scattered, absorbed and blurred by the air in between. That gap between the scene and the sensor is what my work tries to model.',
             'Un satellite ou un drone ne voit jamais le sol directement : il voit une lumière diffusée, absorbée et floutée par l’air traversé. C’est cet écart entre la scène et le capteur que mon travail cherche à modéliser.')}</p>
           <p class="small muted">{tr(
-            'Rendered live: single-scattering atmosphere (Rayleigh + Mie, ray-marched), NASA Blue Marble and Black Marble imagery, 5,080 stars placed from the Yale Bright Star Catalogue, and the Sun at its computed position — dusk over Tunis today, or the real instant: ',
-            'Rendu en direct : atmosphère en diffusion simple (Rayleigh + Mie, lancer de rayons), imagerie NASA Blue Marble et Black Marble, 5 080 étoiles placées d’après le Yale Bright Star Catalogue, et le Soleil à sa position calculée — crépuscule sur Tunis aujourd’hui, ou l’instant réel : ')}<button class="chip" type="button" data-sun-live aria-pressed="false" style="cursor:pointer;background:none">{tr('use live Sun', 'Soleil en temps réel')}</button></p>
+            'Rendered live: single-scattering atmosphere (Rayleigh + Mie, ray-marched), NASA Blue Marble and Black Marble imagery, 5,080 stars placed from the Yale Bright Star Catalogue, and the Sun at its computed position — afternoon over Tunis today, or the real instant: ',
+            'Rendu en direct : atmosphère en diffusion simple (Rayleigh + Mie, lancer de rayons), imagerie NASA Blue Marble et Black Marble, 5 080 étoiles placées d’après le Yale Bright Star Catalogue, et le Soleil à sa position calculée — l’après-midi sur Tunis aujourd’hui, ou l’instant réel : ')}<button class="chip" type="button" data-sun-live aria-pressed="false" style="cursor:pointer;background:none">{tr('use live Sun', 'Soleil en temps réel')}</button></p>
         </div></div>
         <div class="step-slot"><div class="panel step rv">
           <p class="chapter__num">{tr('Descent', 'Descente')}</p>
@@ -121,8 +121,8 @@ const q = (gb as any).quality;
           <p class="chapter__num">{tr('Step 3 · parallax', 'Étape 3 · parallaxe')}</p>
           <h3 class="h-m">{tr('Parallax is computed, not animated', 'La parallaxe est calculée, pas animée')}</h3>
           <p>{tr(
-            'The glowing line is an iso-depth surface sweeping from 2 m to the sky. Move your pointer: each layer shifts according to its estimated distance.',
-            'La ligne lumineuse est une surface d’iso-profondeur qui balaie la scène de 2 m jusqu’au ciel. Déplacez le pointeur : chaque couche se décale selon sa distance estimée.')}</p>
+            'The labels give the estimated distance at a few points. Move your pointer or scroll: the viewpoint shifts by a few centimetres and each layer moves according to its own depth, near ones more than far ones.',
+            'Les étiquettes donnent la distance estimée en quelques points. Déplacez le pointeur ou faites défiler : le point de vue se décale de quelques centimètres et chaque couche bouge selon sa propre profondeur, les proches plus que les lointaines.')}</p>
           <p class="small muted keep">{tr('Honest limits: monocular depth is relative and the focal length is assumed (58° vertical), so this is a 2.5-D approximation, convincing only for small changes of viewpoint.', 'Limites : la profondeur monoculaire est relative et la focale est supposée (58° verticalement) ; c’est donc une approximation 2,5D, crédible seulement pour de petits changements de point de vue.')}</p>
         </div></div>
         <div class="step-slot"><div class="panel step rv">

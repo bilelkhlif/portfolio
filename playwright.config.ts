@@ -19,13 +19,18 @@ export default defineConfig({
     reuseExistingServer: true,
     timeout: 60_000,
   },
+  // Each project runs only the tests that apply to it (no by-design skips in the report):
+  //   @chrome           chrome only (engine-specific launches, very large viewports)
+  //   @desktop-engines  chrome, firefox, webkit (full size matrix, desktop composition)
+  //   @baseline         chrome, webkit, iphone-webkit (screenshot baselines)
+  //   @phone            android-chrome, iphone-webkit;  @not-phone: every other project
   projects: [
-    { name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1440, height: 900 }, launchOptions: { args: gpu } } },
-    { name: 'edge', use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: { width: 1366, height: 768 }, launchOptions: { args: gpu } } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 720 } } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
-    { name: 'android-chrome', use: { ...devices['Pixel 7'], channel: 'chrome', launchOptions: { args: gpu } } },
-    { name: 'iphone-webkit', use: { ...devices['iPhone 14'] } },
-    { name: 'ipad-webkit', use: { ...devices['iPad (gen 7)'] } },
+    { name: 'chrome', grepInvert: /@phone\b/, use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1440, height: 900 }, launchOptions: { args: gpu } } },
+    { name: 'edge', grepInvert: /@chrome\b|@desktop-engines|@baseline|@phone\b/, use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: { width: 1366, height: 768 }, launchOptions: { args: gpu } } },
+    { name: 'firefox', grepInvert: /@chrome\b|@baseline|@phone\b/, use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 720 } } },
+    { name: 'webkit', grepInvert: /@chrome\b|@phone\b/, use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
+    { name: 'android-chrome', grepInvert: /@chrome\b|@desktop-engines|@baseline|@not-phone/, use: { ...devices['Pixel 7'], channel: 'chrome', launchOptions: { args: gpu } } },
+    { name: 'iphone-webkit', grepInvert: /@chrome\b|@desktop-engines|@not-phone/, use: { ...devices['iPhone 14'] } },
+    { name: 'ipad-webkit', grepInvert: /@chrome\b|@desktop-engines|@baseline|@phone\b/, use: { ...devices['iPad (gen 7)'] } },
   ],
 });

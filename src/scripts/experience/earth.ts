@@ -72,9 +72,9 @@ export class EarthScene {
     this.setTime(null);
   }
 
-  /** Art-directed default: civil dusk over Tunis on today's date (16:30 UTC). `live` uses the current instant. */
+  /** Art-directed default: afternoon over Tunis on today's date (14:30 UTC: the Sun stays about 14-46° up over the year, the terminator stays in view). `live` uses the current instant. */
   setTime(date: Date | null) {
-    const d = date ?? (() => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 16, 30)); })();
+    const d = date ?? (() => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 14, 30)); })();
     const s = sunAndSidereal(d);
     dirLatLon(s.decl, s.subsolarLon, this.tmp);
     this.sun.set(this.tmp.x, this.tmp.y, this.tmp.z).normalize();
@@ -197,10 +197,12 @@ export class EarthScene {
       if (r0 < H * 0.3) r0 = H * 0.45;        // cramped: a large limb on the edge instead of a tiny globe
     }
     const alt0 = 1 / Math.sin(Math.atan(r0 / f)) - 1;
-    // descent: down to ~100 km before the dive; ascent: start from ~750 km (surface detail, no limb glare)
-    const altA = mode === 'descent' ? 0.016 : 0.12;
+    // descent: down to ~950 km, where the limb and the thin shell of the atmosphere are still in view and the
+    // 2K textures still hold; the dive below that happens under the cloud passage. Ascent: from ~3,000 km,
+    // so the contact portrait stands against the curved limb rather than a featureless cloud field.
+    const altA = mode === 'descent' ? 0.15 : 0.48;
     let alt = alt0 * Math.pow(altA / alt0, Math.pow(eA, 1.1));
-    if (k > 0) alt = altA * Math.pow(0.011 / altA, k);
+    if (k > 0) alt = altA * Math.pow(0.035 / altA, k);
     alt *= 1 + swing * 0.9;                     // intro: arrive from further out, never toward the text
     const rNow = f * Math.tan(Math.asin(1 / (1 + alt)));
 

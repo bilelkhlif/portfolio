@@ -331,7 +331,8 @@ figcaption { font-size: 13px; color: var(--ink-3); margin-top: 10px; line-height
 .contact__list a:hover span:last-child { color: var(--sky); }
 .cutout { position: relative; max-width: 330px; margin-left: auto; }
 .cutout img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); filter: drop-shadow(0 0 40px rgba(143,212,255,0.12)); }
-@media (max-width: 900px) { .cutout { margin: 0 auto; max-width: 260px; } }
+/* single column: head and shoulders only, so the last screen never shows a headless torso */
+@media (max-width: 900px) { .cutout { margin: 8px auto 0; max-width: 220px; } .cutout img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 0; } }
 
 /* ---------- Footer ---------- */
 .footer { position: relative; z-index: 2; border-top: 1px solid var(--line); padding: 40px 0 60px; background: var(--bg); font-size: 14px; color: var(--ink-3); }
@@ -443,8 +444,8 @@ html.stage-compact #lab > .wrap, html.stage-compact #contact > .wrap, html.stage
 .depth-tags span::after { content: ''; position: absolute; left: 0; bottom: 8px; width: 1px; height: 10px; background: var(--sky); }
 .depth-tags b { font-weight: 500; color: var(--sky); margin-right: 6px; text-transform: uppercase; }
 .depth-tags i { font-style: normal; color: var(--ink-3); }
-.depth-tags span { background: none; }
-.depth-tags span > * , .depth-tags span { text-shadow: 0 1px 8px rgba(0,0,0,.9); }
+/* a dark label plate above the leader keeps the readings legible over bright sky */
+.depth-tags span { padding: 3px 7px 21px; border-radius: 4px; background: linear-gradient(rgba(6,9,14,.76), rgba(6,9,14,.76)) 0 0 / 100% calc(100% - 18px) no-repeat; }
 
 .heat-legend { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 10px; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-bottom: 8px; }
 .heat-legend i { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #338ced, #38383c 50%, #e76624); grid-column: 2; }
@@ -595,6 +596,8 @@ html.cv-off .flow { content-visibility: visible; }
 }
 
 /* depth labels near the right edge read leftwards from their marker */
+.depth-tags.compact span { font-size: 10px; padding: 2px 5px 20px; }
+.depth-tags.compact i { display: none; }
 .depth-tags span.flip { transform-origin: right; }
 .depth-tags span.flip { translate: -100% 0; }
 .depth-tags span.flip::before { left: auto; right: -4px; }

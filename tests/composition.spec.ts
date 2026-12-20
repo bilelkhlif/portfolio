@@ -24,11 +24,10 @@ async function clearance(page: Page) {
 
 const SIZES: [number, number][] = [[1440, 900], [1366, 768], [1280, 720], [1024, 768], [1920, 1080], [2560, 1440], [390, 844], [375, 667], [320, 568], [768, 1024], [844, 390], [568, 320]];
 
-test.describe('scene composition never covers text', () => {
-  test.beforeEach(({}, info) => { test.skip(!['chrome', 'firefox', 'webkit'].includes(info.project.name), 'desktop engines'); });
+// tags select projects (playwright.config.ts): @desktop-engines = chrome, firefox, webkit; @chrome = chrome only
+test.describe('scene composition never covers text', { tag: '@desktop-engines' }, () => {
   for (const [w, h] of SIZES) {
-    test(`hero globe clears the copy at ${w}x${h}`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'chrome' && w >= 2560, 'chrome only');
+    test(`hero globe clears the copy at ${w}x${h}`, { tag: w >= 2560 ? ['@chrome'] : [] }, async ({ page }, info) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('');
       await page.evaluate(() => window.scrollTo(0, 1));
@@ -84,8 +83,7 @@ test.describe('scene composition never covers text', () => {
   });
 });
 
-test.describe('portrait chapters: docked cards never cover the scene', () => {
-  test.beforeEach(({}, info) => { test.skip(!/android|iphone/.test(info.project.name), 'phone projects'); });
+test.describe('portrait chapters: docked cards never cover the scene', { tag: '@phone' }, () => {
   test('photo window stays clear while cards dock and leave', async ({ page }) => {
     await page.goto('');
     await page.evaluate(() => window.scrollTo(0, 1));

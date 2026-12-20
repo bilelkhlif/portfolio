@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { watch, overflow, scrollThrough, stageSettled, attachShot, isMobileProject } from './helpers';
+import { watch, overflow, scrollThrough, stageSettled, attachShot } from './helpers';
 
 test.describe('immersive home page', () => {
   test('the stage starts, every chapter renders, nothing throws', async ({ page }, info) => {
@@ -54,8 +54,8 @@ test.describe('immersive home page', () => {
     await expect(page).toHaveURL(/#journey$/);
   });
 
-  test('language switch keeps the current section', async ({ page }, info) => {
-    test.skip(isMobileProject(info), 'menu path covered in the mobile test');
+  // phones: the menu path is covered by the mobile-menu test
+  test('language switch keeps the current section', { tag: '@not-phone' }, async ({ page }) => {
     await page.goto('#physics');
     const toggle = page.locator('[data-nav-toggle]');
     if (await toggle.isVisible()) await toggle.click();   // tablets: the switch lives in the menu
@@ -118,8 +118,7 @@ test.describe('immersive home page', () => {
   });
 });
 
-test('mobile menu opens, traps nothing, closes with Escape', async ({ page }, info) => {
-  test.skip(!isMobileProject(info), 'phones only');
+test('mobile menu opens, traps nothing, closes with Escape', { tag: '@phone' }, async ({ page }) => {
   await page.goto('research/');
   const toggle = page.locator('[data-nav-toggle]');
   await expect(toggle).toBeVisible();
