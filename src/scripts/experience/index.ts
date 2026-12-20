@@ -162,7 +162,7 @@ export async function startExperience() {
     const qa = (sel: string) => Array.from(document.querySelectorAll(sel));
     layout.portrait = innerWidth / innerHeight < 0.9;
     layout.gap = Math.max(28, innerWidth * 0.028);
-    const heroText = qa('.hero__inner > .kicker, .hero__inner > h1, .hero__inner > .lede, .hero__inner > .small');
+    const heroText = qa('.hero__inner > p, .hero__inner > h1');
     const heroBtns = qa('.hero__ctas .btn');
     layout.heroRight = Math.max(textRight(heroText), textRight(heroBtns, true));
     layout.heroBottomDoc = bottomDoc([...heroText, ...heroBtns]);
@@ -287,7 +287,7 @@ export async function startExperience() {
   // if the reader scrolls toward the photograph before it is loaded, fetch it right away
   const ground = q('#ground');
   if (ground && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { loadPhoto(); io.disconnect(); } }, { rootMargin: '150% 0px' });
+    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { loadPhoto(); io.disconnect(); } }, { rootMargin: '250% 0px' });
     io.observe(ground);
   }
   earth.load().then(async () => {
@@ -299,7 +299,8 @@ export async function startExperience() {
     root.classList.add('stage-ready');
     started = true;
     setTimeout(() => { canvas.style.transition = 'opacity .35s linear'; }, 1600);
-    await loadPhoto();
+    // desktops warm the photograph right away; touch devices fetch it only as the reader approaches it
+    if (!matchMedia('(pointer: coarse)').matches) await loadPhoto();
     await earth.upgrade();
   }).catch(() => goStatic('assets'));
 

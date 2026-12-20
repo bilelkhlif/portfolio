@@ -1,15 +1,22 @@
-# Bilel Khlif — research portfolio
+# Bilel Khlif — portfolio
 
 **Live:** https://bilelkhlif.github.io/portfolio/ · French: https://bilelkhlif.github.io/portfolio/fr/
 
-An immersive, bilingual research portfolio — *Every image passes through an atmosphere* — with a fast conventional
-research index alongside it.
+A bilingual (EN/FR) portfolio for research groups, engineering teams, aerospace and Earth-observation
+groups and graduate admissions alike: who I am, what I can build and the evidence for it, with an
+optional immersive tour.
 
-- `/` — scroll-driven experience: Earth with ray-marched atmospheric scattering → descent → a personal photograph
-  reconstructed in 2.5-D from monocular depth → physically motivated degradations of that photo → research outputs.
-- `/research/` — conventional index: case studies, searchable project archive, education.
-- `/projects/<slug>/` — case studies (problem, contribution, method, verified results, limitations).
-- `/cesbio/`, `/onera/` — targeted research briefs. Every page also exists under `/fr/`.
+- `/` — introduction with direct links (selected work, CV, email, paths by audience), then an optional
+  scroll-driven tour: Earth with ray-marched atmospheric scattering → descent → a personal photograph
+  reconstructed in 2.5-D from monocular depth → physically motivated degradations → research and
+  engineering outputs.
+- `/research/` — the overview: selected work, research interests and methods, engineering skills with
+  evidence and measured figures, aerospace & Earth observation, graduate admissions, complete archive
+  (search and multi-discipline filter), education, contact. `/projects/` redirects to its project list.
+- `/projects/<slug>/` — case studies: problem, why it matters, contribution, approach, implementation,
+  verified results, limitations, what I learned, links.
+- `/cesbio/`, `/onera/` — two optional research notes (radiative-transfer emulation; imaging through the
+  atmosphere), kept at their original URLs. Every page also exists under `/fr/`.
 
 ## Stack
 

@@ -10,9 +10,9 @@ const cv = asset('cv/Bilel_Khlif_CV.pdf');
 const P = (s: string) => href(s, lang);
 
 const C = lab === 'cesbio' ? {
-  title: tr('For CESBIO — learning to emulate radiative transfer', 'Pour le CESBIO — apprendre à émuler le transfert radiatif'),
-  desc: tr('Research brief for CESBIO: how Bilel Khlif’s work on physics-based image simulation and neural surrogates relates to emulating infrared atmospheric radiance around DART.', 'Dossier pour le CESBIO : en quoi les travaux de Bilel Khlif en simulation physique d’images et substituts neuronaux préparent l’émulation de la luminance atmosphérique infrarouge autour de DART.'),
-  kicker: tr('Research brief · CESBIO, Toulouse', 'Dossier de recherche · CESBIO, Toulouse'),
+  title: tr('Research note — learning to emulate radiative transfer', 'Note de recherche — apprendre à émuler le transfert radiatif'),
+  desc: tr('Research note by Bilel Khlif: how work on physics-based image simulation and neural surrogates relates to emulating atmospheric radiative transfer, with a proposed starting plan.', 'Note de recherche de Bilel Khlif : en quoi des travaux de simulation physique d’images et de substituts neuronaux préparent l’émulation du transfert radiatif atmosphérique, avec un plan de départ proposé.'),
+  kicker: tr('Research note · radiative transfer & emulation', 'Note de recherche · transfert radiatif & émulation'),
   h1: tr('Learning to emulate radiative transfer', 'Apprendre à émuler le transfert radiatif'),
   lede: tr(
     'The research question that interests me most is the one between my two strands of work: can a generative model learn to reproduce what a physical radiative-transfer model computes — here, infrared atmospheric radiance around DART — fast enough to be used where the physical model is too slow, and honestly enough to know where it fails?',
@@ -33,9 +33,9 @@ const C = lab === 'cesbio' ? {
   planTitle: tr('How I would start', 'Comment je commencerais'),
   planNote: tr('A proposal for discussion, not a description of existing work.', 'Une proposition à discuter, pas une description de travaux existants.'),
 } : {
-  title: tr('For ONERA — imaging through the atmosphere', 'Pour l’ONERA — imager à travers l’atmosphère'),
-  desc: tr('Research brief for ONERA: Bilel Khlif’s work on atmospheric degradation of aerial imagery, turbulence, numerical simulation and perception.', 'Dossier pour l’ONERA : travaux de Bilel Khlif sur la dégradation atmosphérique de l’imagerie aérienne, la turbulence, la simulation numérique et la perception.'),
-  kicker: tr('Research brief · ONERA, The French Aerospace Lab', 'Dossier de recherche · ONERA'),
+  title: tr('Research note — imaging through the atmosphere', 'Note de recherche — imager à travers l’atmosphère'),
+  desc: tr('Research note by Bilel Khlif: atmospheric degradation of aerial imagery, optical turbulence, numerical simulation and perception — what has been done and directions for further work.', 'Note de recherche de Bilel Khlif : dégradation atmosphérique de l’imagerie aérienne, turbulence optique, simulation numérique et perception — ce qui a été fait et des pistes pour la suite.'),
+  kicker: tr('Research note · aerial imaging & optical turbulence', 'Note de recherche · imagerie aérienne & turbulence optique'),
   h1: tr('Imaging through the atmosphere, from simulation to perception', 'Imager à travers l’atmosphère, de la simulation à la perception'),
   lede: tr(
     'Airborne imaging systems are limited less by their sensors than by the air in front of them: extinction, scattering, turbulence and platform motion. My work so far simulates these effects physically to train and test perception models; I would like to continue in a laboratory that studies them with real optics and real flight data.',
@@ -53,26 +53,27 @@ const C = lab === 'cesbio' ? {
     tr('Fast emulators of expensive optical or atmospheric models for in-the-loop use.', 'Émulateurs rapides de modèles optiques ou atmosphériques coûteux pour un usage en boucle.'),
   ],
   planTitle: tr('Directions I would like to work on', 'Sujets sur lesquels j’aimerais travailler'),
-  planNote: tr('Interests for discussion; I have no affiliation with ONERA.', 'Pistes à discuter ; je n’ai aucune affiliation avec l’ONERA.'),
+  planNote: tr('Interests for discussion, not a description of existing work.', 'Pistes à discuter, pas une description de travaux existants.'),
 };
 ---
-<Base lang={lang} title={`${C.title} — Bilel Khlif`} description={C.desc} path={`${lab}/`} current={lab}>
+<Base lang={lang} title={`${C.title} — Bilel Khlif`} description={C.desc} path={`${lab}/`} current="note">
   <div class="page">
     <div class="wrap">
       <header class="page-hero">
         <p class="kicker"><span class="dot"></span>{C.kicker}</p>
         <h1 class="h-xl">{C.h1}</h1>
         <p class="lede">{C.lede}</p>
+        <p class="small muted">{tr('One of two optional notes that go deeper into a single research direction; the overview covers everything else.', 'L’une de deux notes facultatives qui approfondissent une seule direction de recherche ; la vue d’ensemble couvre tout le reste.')} <a href={P(lab === 'cesbio' ? 'onera/' : 'cesbio/')}>{lab === 'cesbio' ? tr('Other note: imaging through the atmosphere', 'Autre note : imager à travers l’atmosphère') : tr('Other note: emulating radiative transfer', 'Autre note : émuler le transfert radiatif')} →</a></p>
         <div class="facts" style="max-width:900px">
           <div class="fact"><div class="v" style="font-size:26px">{tr('10 Feb – 15 Sep 2027', '10 fév. – 15 sept. 2027')}</div><div class="k">{tr('availability for an end-of-studies research internship', 'disponibilité pour un stage de fin d’études en recherche')}</div></div>
           <div class="fact"><div class="v" style="font-size:26px">Sup’Com</div><div class="k">{tr('final-year ICT engineering student, University of Carthage', 'élève ingénieur TIC en dernière année, Université de Carthage')}</div></div>
-          <div class="fact"><div class="v" style="font-size:26px">92 / 1 600</div><div class="k">{tr('national rank, engineering entrance exam (maths & physics)', 'rang national, concours d’entrée (maths & physique)')}</div></div>
+          <div class="fact"><div class="v" style="font-size:26px">{tr('92 / 1,600', '92 / 1 600')}</div><div class="k">{tr('national rank, engineering entrance exam (maths & physics)', 'rang national, concours d’entrée (maths & physique)')}</div></div>
         </div>
         <div class="toc">
           <a class="btn btn--primary" href={cv} download>{tr('Download CV (PDF)', 'Télécharger le CV (PDF)')}</a>
           <a class="btn" href="mailto:bilel.khlif@supcom.tn">bilel.khlif@supcom.tn</a>
-          <a class="btn" href={P('research/')}>{tr('Full research index', 'Index complet des travaux')} →</a>
-          <a class="btn" href={P('')}>{tr('Interactive overview', 'Présentation interactive')} →</a>
+          <a class="btn" href={P('research/')}>{tr('Overview of all work', 'Vue d’ensemble des travaux')} →</a>
+          <a class="btn" href={P('')}>{tr('Visual tour', 'Visite visuelle')} →</a>
         </div>
       </header>
 

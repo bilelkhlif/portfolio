@@ -12,7 +12,7 @@ interface Props {
   title: string;
   description: string;
   path: string;           // route without language prefix, e.g. 'research/'
-  current?: 'home' | 'research' | 'cesbio' | 'onera' | 'project';
+  current?: 'home' | 'research' | 'note' | 'project';
   ogImage?: string;
   immersive?: boolean;
 }
@@ -29,10 +29,10 @@ const jsonLd = {
   '@type': 'Person',
   name: 'Bilel Khlif',
   url: site + href('', 'en'),
-  jobTitle: lang === 'fr' ? 'Élève ingénieur en TIC' : 'Engineering student in ICT',
+  jobTitle: lang === 'fr' ? 'Élève ingénieur (Technologies de l’information et de la communication)' : 'Engineering student (Information and Communication Technology)',
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Higher School of Communication of Tunis (Sup’Com), University of Carthage' },
   alumniOf: { '@type': 'EducationalOrganization', name: 'Institut Préparatoire aux Études d’Ingénieur de Sfax (IPEIS)' },
-  knowsAbout: ['Computer vision', 'Physics-based image simulation', 'Atmospheric degradation modelling', 'Neural surrogate models', 'Numerical simulation', 'Energy benchmarking'],
+  knowsAbout: ['Scientific computing', 'Numerical simulation', 'Physics-based image simulation', 'Computer vision', 'Scientific machine learning', 'Neural surrogate models', 'Atmospheric effects on aerial imaging', 'Energy measurement of software'],
   sameAs: ['https://github.com/bilelkhlif', 'https://www.linkedin.com/in/bilel-khlif'],
 };
 ---
@@ -79,7 +79,7 @@ const jsonLd = {
 <body class={immersive ? 'is-immersive' : ''}>
   <a class="skip-link" href="#main">{ui.nav.skip[lang]}</a>
   <div class="progress" aria-hidden="true"></div>
-  <header class="nav" data-nav>
+  <header class:list={['nav', !immersive && 'is-solid']} data-nav>
     <a class="nav__brand" href={href('', lang)} aria-label="Bilel Khlif — home">
       <span class="name">Bilel Khlif</span>
       <span class="role">{ui.role[lang]}</span>
@@ -89,8 +89,8 @@ const jsonLd = {
       <ul class="nav__links" id="nav-links">
         <li><a href={href('', lang)} aria-current={current === 'home' ? 'page' : undefined}>{ui.nav.home[lang]}</a></li>
         <li><a href={href('research/', lang)} aria-current={current === 'research' ? 'page' : undefined}>{ui.nav.research[lang]}</a></li>
-        <li><a href={href('cesbio/', lang)} aria-current={current === 'cesbio' ? 'page' : undefined}>{ui.nav.cesbio[lang]}</a></li>
-        <li><a href={href('onera/', lang)} aria-current={current === 'onera' ? 'page' : undefined}>{ui.nav.onera[lang]}</a></li>
+        <li><a href={href('research/', lang) + '#projects'}>{ui.nav.projects[lang]}</a></li>
+        <li><a href={href('research/', lang) + '#about'}>{ui.nav.about[lang]}</a></li>
         <li><a class="nav__cv" href={cv} download>{ui.nav.cv[lang]}</a></li>
         <li><div class="lang" role="group" aria-label={lang === 'fr' ? 'Langue' : 'Language'}>
           <a href={lang === 'en' ? href(path, 'en') : altHref} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
@@ -110,7 +110,7 @@ const jsonLd = {
     <div class="wrap footer__grid">
       <div>
         <p><span class="serif" style="font-size:20px;color:var(--ink)">Bilel Khlif</span><br />
-        <a href="mailto:bilel.khlif@supcom.tn">bilel.khlif@supcom.tn</a> · <a href="https://github.com/bilelkhlif" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/bilel-khlif" rel="me">LinkedIn</a> · <a href={cv} download>CV</a></p>
+        <a href="mailto:bilel.khlif@supcom.tn">bilel.khlif@supcom.tn</a> · <a href="https://github.com/bilelkhlif" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/bilel-khlif" rel="me">LinkedIn</a> · <a href={cv} download>CV</a> · <a href={href('research/', lang)}>{ui.nav.research[lang]}</a></p>
         <p class="small">{ui.footer.built[lang]}</p>
       </div>
       <p class="credits">{ui.footer.credits[lang]}</p>

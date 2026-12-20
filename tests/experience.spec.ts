@@ -124,7 +124,7 @@ test('mobile menu opens, traps nothing, closes with Escape', { tag: '@phone' }, 
   await expect(toggle).toBeVisible();
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#nav-links a', { hasText: /CESBIO/ })).toBeVisible();
+  await expect(page.locator('#nav-links a', { hasText: /Overview/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();

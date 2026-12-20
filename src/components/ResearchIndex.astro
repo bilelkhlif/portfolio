@@ -1,88 +1,229 @@
 ---
 import Base from '../layouts/Base.astro';
 import { href, asset, ui, type Lang } from '../i18n';
-import { projects, featured, domains, type Domain } from '../data/projects';
+import { projects, featured, disciplines, disciplineOrder, statusLabel } from '../data/projects';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const fr = lang === 'fr';
 const tr = (en: string, f: string) => (fr ? f : en);
 const cv = asset('cv/Bilel_Khlif_CV.pdf');
-const order: Domain[] = ['atmosphere', 'physics', 'vision', 'computation', 'systems', 'awards'];
-const all = [...projects].sort((a, b) => order.indexOf(a.domain) - order.indexOf(b.domain));
+const P = (s: string) => href(s, lang);
+const chipFor = { completed: 'chip--ok', ongoing: 'chip--sky', prototype: 'chip--sun' } as const;
+const caseLink = (slug: string) => P(`projects/${slug}/`);
 ---
-<Base lang={lang} title={tr('Research index — Bilel Khlif', 'Index des travaux — Bilel Khlif')} description={tr('A fast, conventional index of Bilel Khlif’s research and engineering work: case studies, project archive, education and contact.', 'Un index rapide et classique des travaux de recherche et d’ingénierie de Bilel Khlif : études de cas, archive des projets, formation et contact.')} path="research/" current="research">
+<Base lang={lang} title={tr('Bilel Khlif — overview: projects, research, engineering, education', 'Bilel Khlif — vue d’ensemble : projets, recherche, ingénierie, formation')} description={tr('Engineering student at Sup’Com (University of Carthage), trained in mathematics and physics: physics-based simulation, numerical solvers with neural surrogates, computer vision and the software around them. Case studies with code, results and limitations; CV and contact.', 'Élève ingénieur à Sup’Com (Université de Carthage), formé en mathématiques et physique : simulation physique, solveurs numériques et substituts neuronaux, vision par ordinateur et le logiciel qui les entoure. Études de cas avec code, résultats et limites ; CV et contact.')} path="research/" current="research">
   <div class="page">
     <div class="wrap">
       <header class="page-hero">
-        <p class="kicker"><span class="dot"></span>{tr('For readers with five minutes', 'Pour les lecteurs pressés')}</p>
-        <h1 class="h-xl">{tr('Research index', 'Index des travaux')}</h1>
+        <p class="kicker"><span class="dot"></span>{tr('Overview · everything on one page', 'Vue d’ensemble · tout sur une page')}</p>
+        <h1 class="h-xl">Bilel Khlif</h1>
         <p class="lede">{tr(
-          'Bilel Khlif — final-year engineering student in Information & Communication Technology at Sup’Com (University of Carthage), after a preparatory cycle in mathematics and physics (national rank 92 / 1,600). I work on physics-based simulation of atmospheric image degradation, numerical solvers with neural surrogates, and careful measurement. Seeking a research internship from 10 February to 15 September 2027, then a PhD.',
-          'Bilel Khlif — élève ingénieur en dernière année de Technologies de l’Information et de la Communication à Sup’Com (Université de Carthage), après des classes préparatoires en mathématiques et physique (rang national 92 / 1 600). Je travaille sur la simulation physique des dégradations atmosphériques d’images, les solveurs numériques avec substituts neuronaux, et la mesure rigoureuse. Je cherche un stage de recherche du 10 février au 15 septembre 2027, puis une thèse.')}</p>
+          'Final-year engineering student in Information and Communication Technology at Sup’Com (University of Carthage), after a two-year preparatory cycle in mathematics and physics. I build physics-based simulations, numerical solvers with neural surrogates, computer-vision pipelines and the software around them — and I state what each result does and does not show.',
+          'Élève ingénieur en dernière année de Technologies de l’Information et de la Communication à Sup’Com (Université de Carthage), après deux années de classes préparatoires en mathématiques et physique. Je construis des simulations fondées sur la physique, des solveurs numériques couplés à des substituts neuronaux, des chaînes de vision par ordinateur et le logiciel qui les entoure — en précisant ce que chaque résultat montre et ne montre pas.')}</p>
+        <div class="facts">
+          <div class="fact"><div class="v">92<small>/ {tr('1,600', '1 600')}</small></div><div class="k">{tr('national rank, engineering entrance exam (mathematics & physics)', 'rang national au concours d’entrée (mathématiques & physique)')}</div></div>
+          <div class="fact"><div class="v">2026</div><div class="k">{tr('research internship, REDX Technologies & AtharX (Blur UAV)', 'stage de recherche, REDX Technologies & AtharX (Blur UAV)')}</div></div>
+          <div class="fact"><div class="v">{featured.length}</div><div class="k">{tr('case studies with code, verified results and limitations', 'études de cas avec code, résultats vérifiés et limites')}</div></div>
+          <div class="fact"><div class="v">{tr('Feb 2027', 'fév. 2027')}</div><div class="k">{tr('available for an end-of-studies internship (10 Feb – 15 Sep 2027)', 'disponible pour un stage de fin d’études (10 fév. – 15 sept. 2027)')}</div></div>
+        </div>
         <div class="toc">
           <a class="btn btn--primary" href={cv} download>{tr('Download CV (PDF)', 'Télécharger le CV (PDF)')}</a>
           <a class="btn" href="mailto:bilel.khlif@supcom.tn">bilel.khlif@supcom.tn</a>
-          <a class="btn" href={href('cesbio/', lang)}>CESBIO →</a>
-          <a class="btn" href={href('onera/', lang)}>ONERA →</a>
-          <a class="btn" href="https://github.com/bilelkhlif">GitHub ↗</a>
-          <a class="btn" href="https://www.linkedin.com/in/bilel-khlif">LinkedIn ↗</a>
+          <a class="btn" href="https://github.com/bilelkhlif" rel="me">GitHub ↗</a>
+          <a class="btn" href="https://www.linkedin.com/in/bilel-khlif" rel="me">LinkedIn ↗</a>
+          <a class="btn" href={P('')}>{tr('Visual tour', 'Visite visuelle')} →</a>
         </div>
+        <nav class="paths" aria-label={tr('Read this page by interest', 'Lire cette page selon votre intérêt')}>
+          <a href="#research"><b>{tr('Research', 'Recherche')}</b><span>{tr('interests, methods, reproducibility', 'thèmes, méthodes, reproductibilité')}</span></a>
+          <a href="#engineering"><b>{tr('Engineering', 'Ingénierie')}</b><span>{tr('skills with evidence, measurements', 'compétences prouvées, mesures')}</span></a>
+          <a href="#aerospace"><b>{tr('Aerospace & Earth observation', 'Aérospatial & observation de la Terre')}</b><span>{tr('atmosphere, aerial imaging, physical models', 'atmosphère, imagerie aérienne, modèles physiques')}</span></a>
+          <a href="#graduate"><b>{tr('Graduate admissions', 'Admissions en master / doctorat')}</b><span>{tr('preparation, trajectory, goals', 'formation, parcours, objectifs')}</span></a>
+        </nav>
       </header>
 
-      <section aria-labelledby="cs-title" style="margin-bottom:72px">
-        <h2 id="cs-title" class="h-l" style="margin-bottom:24px">{tr('Case studies', 'Études de cas')}</h2>
-        <div class="index-list">
+      <!-- SELECTED WORK -->
+      <section id="projects" aria-labelledby="cs-title" class="ov-section">
+        <div class="ov-head">
+          <h2 id="cs-title" class="h-l">{tr('Selected work', 'Travaux choisis')}</h2>
+          <p class="muted">{tr('Six case studies, each with the problem, my contribution, the approach and implementation, verified results, limitations and links to the code. Team work is labelled as such.', 'Six études de cas, chacune avec le problème, ma contribution, l’approche et la mise en œuvre, des résultats vérifiés, les limites et les liens vers le code. Le travail d’équipe est signalé comme tel.')}</p>
+        </div>
+        <div class="grid-3 work">
           {featured.map((p) => (
-            <article class="index-item">
-              <p class="yr">{p.year}</p>
-              <div>
-                <h3><a href={href(`projects/${p.slug}/`, lang)}>{p.title[lang]}</a></h3>
-                <p>{p.short[lang]}</p>
-                <div class="chips">
-                  <span class="chip chip--sky">{domains[p.domain][lang]}</span>
-                  <span class="chip">{p.context[lang]}</span>
-                  <span class={`chip ${p.team === 'team' ? 'chip--sun' : 'chip--ok'}`}>{p.team === 'team' ? ui.common.team[lang] : ui.common.individual[lang]}</span>
-                </div>
+            <article class="card work__card">
+              {p.thumb && <figure><img src={asset(p.thumb)} alt="" loading="lazy" decoding="async" width="640" height="360" /></figure>}
+              <p class="meta">{p.year} · {p.context[lang]}</p>
+              <h3><a href={caseLink(p.slug)}>{p.title[lang]}</a></h3>
+              <p>{p.short[lang]}</p>
+              <div class="chips">
+                <span class={`chip ${chipFor[p.state]}`}>{statusLabel[p.state][lang]}</span>
+                <span class={`chip ${p.team === 'team' ? 'chip--sun' : 'chip--ok'}`}>{p.team === 'team' ? ui.common.team[lang] : ui.common.individual[lang]}</span>
+                {p.disciplines.slice(0, 2).map((d) => <span class="chip">{disciplines[d][lang]}</span>)}
               </div>
-              <div class="links">
-                <a href={href(`projects/${p.slug}/`, lang)}>{ui.common.readCase[lang]} →</a>
-                {p.links.map((l) => <a href={l.url}>{l.label[lang]} ↗</a>)}
-              </div>
+              <p class="links"><a href={caseLink(p.slug)}>{ui.common.readCase[lang]} →</a>{p.links.slice(0, 2).map((l) => <a href={l.url}>{l.label[lang]} ↗</a>)}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section aria-labelledby="ar-title" style="margin-bottom:72px" data-archive>
-        <h2 id="ar-title" class="h-l" style="margin-bottom:10px">{tr('Complete project archive', 'Archive complète des projets')}</h2>
-        <p class="muted" style="margin-bottom:22px">{tr('Every project worth showing, including small and unfinished ones — each labelled with its context and what is or is not public.', 'Tous les projets utiles à montrer, y compris les petits et les inachevés — chacun avec son contexte et ce qui est public ou non.')}</p>
+      <!-- RESEARCH -->
+      <section id="research" aria-labelledby="re-title" class="ov-section">
+        <div class="ov-head">
+          <p class="chapter__num">{tr('For research groups', 'Pour les équipes de recherche')}</p>
+          <h2 id="re-title" class="h-l">{tr('What I work on, and how', 'Sur quoi je travaille, et comment')}</h2>
+        </div>
+        <div class="grid-2" style="align-items:start">
+          <div>
+            <h3 class="h-s">{tr('Interests, by how far I have gone', 'Thèmes, selon où j’en suis')}</h3>
+            <ul class="match">
+              <li><b>{tr('Physics-based simulation of image degradation', 'Simulation physique de la dégradation des images')}<br /><span class="chip chip--ok">{tr('completed work', 'travail réalisé')}</span></b><span>{tr('Dust, turbulence, rain and motion blur for drone video, with logged physical parameters.', 'Poussière, turbulence, pluie et bougé pour la vidéo de drone, avec paramètres physiques journalisés.')} <a href={caseLink('blur-uav')}>Blur UAV →</a></span></li>
+              <li><b>{tr('Solvers with learned surrogates', 'Solveurs et substituts appris')}<br /><span class="chip chip--ok">{tr('completed, small scale', 'réalisé, à petite échelle')}</span></b><span>{tr('Navier–Stokes → LSTM and heat conduction → MLP, evaluated on held-out cases against baselines.', 'Navier–Stokes → LSTM et conduction → MLP, évalués sur des cas tenus à l’écart face à des références.')} <a href={caseLink('cfd-lstm')}>CFD →</a> <a href={caseLink('thermal-surrogate')}>{tr('Thermal', 'Thermique')} →</a></span></li>
+              <li><b>{tr('Measurement methodology', 'Méthodologie de mesure')}<br /><span class="chip chip--sky">{tr('in progress', 'en cours')}</span></b><span>{tr('Energy of equivalent implementations, with validated outputs and confidence intervals (team of two).', 'Énergie d’implémentations équivalentes, sorties validées et intervalles de confiance (binôme).')} <a href={caseLink('greenbench')}>GreenBench →</a></span></li>
+              <li><b>{tr('Multi-view geometry and perception', 'Géométrie multivue et perception')}<br /><span class="chip chip--ok">{tr('completed, synthetic data', 'réalisé, données synthétiques')}</span></b><span>{tr('Visual odometry and triangulation scored against exact ground truth.', 'Odométrie visuelle et triangulation évaluées contre une vérité terrain exacte.')} <a href={caseLink('visual-odometry')}>{tr('Case study', 'Étude de cas')} →</a></span></li>
+              <li><b>{tr('Radiative transfer, remote sensing, emulators of physical models', 'Transfert radiatif, télédétection, émulateurs de modèles physiques')}<br /><span class="chip">{tr('interest — not yet practised', 'intérêt — pas encore pratiqué')}</span></b><span>{tr('Where I would like to go next; two longer notes describe how I would start.', 'Là où j’aimerais aller ; deux notes plus longues décrivent comment je commencerais.')} <a href={P('cesbio/')}>{tr('Emulating radiative transfer', 'Émuler le transfert radiatif')} →</a> · <a href={P('onera/')}>{tr('Imaging through the atmosphere', 'Imager à travers l’atmosphère')} →</a></span></li>
+              <li><b>{tr('Quantum image processing', 'Traitement d’image quantique')}<br /><span class="chip chip--sun">{tr('exploratory, simulation only', 'exploratoire, simulation seulement')}</span></b><span>{tr('A Hadamard edge detector on a statevector simulator, compared with Sobel.', 'Un détecteur de contours de Hadamard sur simulateur statevector, comparé à Sobel.')} <a href="https://github.com/bilelkhlif/quantum-edge-detection">{tr('Repository', 'Dépôt')} ↗</a></span></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="h-s">{tr('How I work', 'Ma façon de travailler')}</h3>
+            <ul class="match">
+              <li><b>{tr('Reproducible by construction', 'Reproductible par construction')}</b><span>{tr('Seeded runs and logged parameters: every Blur UAV clip can be regenerated; synthetic sequences give exact ground truth.', 'Exécutions à graine fixée et paramètres journalisés : chaque clip Blur UAV est régénérable ; les séquences synthétiques donnent une vérité terrain exacte.')}</span></li>
+              <li><b>{tr('Held-out tests against a baseline', 'Tests hors échantillon face à une référence')}</b><span>{tr('An LSTM is compared with persistence at an unseen viscosity; a surrogate is tested on designs it never saw.', 'Un LSTM est comparé à la persistance à une viscosité inédite ; un substitut est testé sur des conceptions jamais vues.')}</span></li>
+              <li><b>{tr('Statistics before claims', 'Les statistiques avant les affirmations')}</b><span>{tr('Repeated runs, bootstrap confidence intervals, effect sizes and multiplicity correction.', 'Répétitions, intervalles de confiance bootstrap, tailles d’effet et correction pour comparaisons multiples.')}</span></li>
+              <li><b>{tr('Limits next to results', 'Les limites à côté des résultats')}</b><span>{tr('Including the surrogate that learned a simulation artefact, found while porting its solver.', 'Y compris le substitut qui avait appris un artefact de simulation, découvert en portant son solveur.')} <a href={caseLink('thermal-surrogate') + '#limitations'}>{tr('Details', 'Détails')} →</a></span></li>
+              <li><b>{tr('Numbers I can trace', 'Des chiffres traçables')}</b><span>{tr('Every figure on this site comes from a linked repository or from re-running its code.', 'Chaque chiffre de ce site provient d’un dépôt cité ou de la réexécution de son code.')}</span></li>
+            </ul>
+            <h3 class="h-s" style="margin-top:30px">{tr('Foundations', 'Bases')}</h3>
+            <ul class="match">
+              <li><b>{tr('Mathematics', 'Mathématiques')}</b><span>{tr('Analysis, linear algebra, probability and random processes, statistical inference, convex optimisation, information theory.', 'Analyse, algèbre linéaire, probabilités et processus aléatoires, inférence statistique, optimisation convexe, théorie de l’information.')}</span></li>
+              <li><b>{tr('Physics', 'Physique')}</b><span>{tr('Mechanics, electromagnetism, thermodynamics, optics (preparatory cycle).', 'Mécanique, électromagnétisme, thermodynamique, optique (classes préparatoires).')}</span></li>
+              <li><b>{tr('Numerical methods', 'Méthodes numériques')}</b><span>{tr('Finite differences and volumes, projection method, explicit stability limits, ray marching.', 'Différences et volumes finis, méthode de projection, limites de stabilité explicites, lancer de rayons.')}</span></li>
+              <li><b>{tr('Signals and images', 'Signaux et images')}</b><span>{tr('Signal processing, advanced image processing, 3-D imaging, tracking, multi-source data fusion (final year, in progress).', 'Traitement du signal, traitement d’images avancé, imagerie 3D, suivi, fusion de données multi-sources (dernière année, en cours).')}</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENGINEERING -->
+      <section id="engineering" aria-labelledby="en-title" class="ov-section">
+        <div class="ov-head">
+          <p class="chapter__num">{tr('For engineering teams', 'Pour les équipes d’ingénierie')}</p>
+          <h2 id="en-title" class="h-l">{tr('What I can build, with the evidence', 'Ce que je sais construire, preuves à l’appui')}</h2>
+        </div>
+        <div class="grid-2" style="align-items:start">
+          <ul class="match">
+            <li><b>{tr('Scientific Python', 'Python scientifique')}<br /><span class="small muted">NumPy · SciPy · PyTorch</span></b><span>{tr('From-scratch solvers, neural surrogates, a GPU path for the dust renderer.', 'Solveurs écrits de zéro, substituts neuronaux, chemin GPU pour le rendu de poussière.')} <a href={caseLink('cfd-lstm')}>{tr('Example', 'Exemple')} →</a></span></li>
+            <li><b>{tr('Computer vision', 'Vision par ordinateur')}<br /><span class="small muted">OpenCV · RANSAC · {tr('tracking', 'suivi')}</span></b><span>{tr('Visual odometry and triangulation; ego-motion blur from homographies; detection and tracking for match analysis (team).', 'Odométrie visuelle et triangulation ; bougé par homographies ; détection et suivi pour l’analyse de matchs (équipe).')} <a href={caseLink('visual-odometry')}>{tr('Example', 'Exemple')} →</a></span></li>
+            <li><b>{tr('Backend and web', 'Backend et web')}<br /><span class="small muted">Spring Boot · Angular · FastAPI</span></b><span>{tr('Full-stack platform with a secured REST API (JWT) and Docker deployment during a 2025 internship at Talan Tunisie; a FastAPI job API for PDF-to-Video.', 'Plateforme full-stack avec API REST sécurisée (JWT) et déploiement Docker lors d’un stage en 2025 chez Talan Tunisie ; une API de tâches FastAPI pour PDF-to-Video.')}</span></li>
+            <li><b>{tr('Streaming and distributed systems', 'Flux et systèmes distribués')}<br /><span class="small muted">Kafka · {tr('microservices', 'microservices')} · Docker</span></b><span>{tr('A real-time market-data platform with anomaly detection — co-developed, in progress, code not public.', 'Une plateforme de données de marché en temps réel avec détection d’anomalies — co-développée, en cours, code non public.')}</span></li>
+            <li><b>{tr('Retrieval and language-model systems', 'Recherche documentaire et modèles de langage')}<br /><span class="small muted">Qdrant · {tr('embeddings', 'embeddings')} · RAG</span></b><span>{tr('BioHub (semantic document search, code not public); early components for an industry tender-intelligence challenge.', 'BioHub (recherche documentaire sémantique, code non public) ; premiers composants pour un défi industriel de veille sur les appels d’offres.')}</span></li>
+            <li><b>{tr('Edge and embedded', 'Embarqué')}<br /><span class="small muted">ESP32-CAM · Raspberry Pi · ROS 2</span></b><span>{tr('SIMA, edge-AI patient monitoring (2nd place, Tech4Health); an AI/IoT energy system (2nd place, IEEE CASS & CRFID); a ROS 2 node scaffold.', 'SIMA, surveillance de patients par IA embarquée (2e place, Tech4Health) ; un système IA/IoT pour l’énergie (2e place, IEEE CASS & CRFID) ; un nœud ROS 2 à l’état de prototype.')}</span></li>
+            <li><b>{tr('3-D and XR on the web', '3D et XR sur le web')}<br /><span class="small muted">WebXR · WebGPU · three.js</span></b><span>{tr('An AR tactical board — team course project, implementation largely AI-assisted under my specification and review.', 'Un tableau tactique en RA — projet de cours en équipe, implémentation largement assistée par IA sous ma spécification et ma relecture.')} <a href={caseLink('football-ar')}>{tr('Case study', 'Étude de cas')} →</a></span></li>
+          </ul>
+          <div>
+            <h3 class="h-s">{tr('Measured, not estimated', 'Mesuré, pas estimé')}</h3>
+            <div class="facts facts--2">
+              <div class="fact"><div class="v">2.17<small>s</small> → 0.13<small>ms</small></div><div class="k">{tr('solver run vs neural-surrogate prediction (heat conduction)', 'calcul du solveur contre prédiction du substitut (conduction)')} · <a href={caseLink('thermal-surrogate')}>{tr('source', 'source')}</a></div></div>
+              <div class="fact"><div class="v">−56<small>%</small></div><div class="k">{tr('energy, Parquet + Snappy vs CSV; 95 % CI −46 to −59 %', 'énergie, Parquet + Snappy vs CSV ; IC 95 % −46 à −59 %')} · <a href={caseLink('greenbench')}>{tr('source', 'source')}</a></div></div>
+              <div class="fact"><div class="v">290<small>/ 290</small></div><div class="k">{tr('benchmark runs validated against a reference output', 'exécutions du banc validées contre une sortie de référence')} · <a href={caseLink('greenbench')}>{tr('source', 'source')}</a></div></div>
+              <div class="fact"><div class="v">0.966</div><div class="k">{tr('mean |cosine| of estimated vs true translation direction, 11 frames', '|cosinus| moyen entre directions de translation estimées et vraies, 11 images')} · <a href={caseLink('visual-odometry')}>{tr('source', 'source')}</a></div></div>
+              <div class="fact"><div class="v">≈21<small>×</small></div><div class="k">{tr('lower 10-step error than persistence (LSTM surrogate, reported window; median ≈ 15×)', 'erreur à 10 pas plus faible que la persistance (substitut LSTM, fenêtre rapportée ; médiane ≈ 15×)')} · <a href={caseLink('cfd-lstm')}>{tr('source', 'source')}</a></div></div>
+              <div class="fact"><div class="v">12.5 → 19.8<small>dB</small></div><div class="k">{tr('PSNR agreement with Sobel after fixing the skipped pixel pairs (simulated quantum edge detector, 32 × 32)', 'PSNR d’accord avec Sobel après correction des paires de pixels oubliées (détecteur quantique simulé, 32 × 32)')}</div></div>
+            </div>
+            <h3 class="h-s" style="margin-top:30px">{tr('Decisions I would make again', 'Des choix que je referais')}</h3>
+            <ul class="match">
+              <li><b>{tr('Validate before you measure', 'Valider avant de mesurer')}</b><span>{tr('An energy number for a variant that computes a different answer is not a result.', 'Un chiffre d’énergie pour une variante qui calcule une autre réponse n’est pas un résultat.')}</span></li>
+              <li><b>{tr('Pick the test case the method can honestly handle', 'Choisir le cas test que la méthode traite honnêtement')}</b><span>{tr('A lid-driven cavity instead of an airfoil for a from-scratch grid solver.', 'Une cavité entraînée plutôt qu’un profil d’aile pour un solveur sur grille écrit de zéro.')}</span></li>
+              <li><b>{tr('Select data for diversity, not at random', 'Choisir les données pour leur diversité, pas au hasard')}</b><span>{tr('Max–min selection of source clips over six scene features for the turbulence set.', 'Sélection max–min des clips sources sur six caractéristiques de scène pour le jeu turbulence.')}</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- AEROSPACE & EARTH OBSERVATION -->
+      <section id="aerospace" aria-labelledby="ae-title" class="ov-section">
+        <div class="ov-head">
+          <p class="chapter__num">{tr('For aerospace and Earth-observation groups', 'Pour l’aérospatial et l’observation de la Terre')}</p>
+          <h2 id="ae-title" class="h-l">{tr('Between the scene and the sensor', 'Entre la scène et le capteur')}</h2>
+          <p class="muted">{tr('The thread through much of my work: what happens to light, and to images, on the way from a scene to a sensor — drone cameras so far, satellites among my interests.', 'Le fil de beaucoup de mes travaux : ce qui arrive à la lumière, et aux images, entre une scène et un capteur — des caméras de drone jusqu’ici, les satellites parmi mes intérêts.')}</p>
+        </div>
+        <ul class="match">
+          <li><b>{tr('Atmospheric simulation', 'Simulation atmosphérique')}</b><span>{tr('Beer–Lambert extinction ray-marched over estimated depth, Henyey–Greenstein forward scattering and multiple-scattering glow for dust; turbulence over seeded D/r₀, path length and tilt with the P2S simulator.', 'Extinction de Beer–Lambert intégrée le long de la profondeur estimée, diffusion avant Henyey–Greenstein et halo de diffusion multiple pour la poussière ; turbulence sur D/r₀, longueur de trajet et tilt tirés, avec le simulateur P2S.')} <a href={caseLink('blur-uav')}>Blur UAV →</a></span></li>
+          <li><b>{tr('Aerial imaging', 'Imagerie aérienne')}</b><span>{tr('Paired clean/degraded drone datasets from VisDrone sequences, float32 ground-truth maps, and an evaluation protocol based on detector recall under degradation.', 'Jeux de données appariés propre/dégradé issus de séquences VisDrone, cartes de vérité terrain float32, et un protocole d’évaluation fondé sur le rappel de détecteurs sous dégradation.')}</span></li>
+          <li><b>{tr('Physical modelling', 'Modélisation physique')}</b><span>{tr('Incompressible Navier–Stokes by the projection method; transient conduction by finite volumes — both written from scratch and checked against expected behaviour.', 'Navier–Stokes incompressible par méthode de projection ; conduction transitoire en volumes finis — écrits de zéro et vérifiés contre le comportement attendu.')} <a href={caseLink('cfd-lstm')}>CFD →</a></span></li>
+          <li><b>{tr('Scientific machine learning', 'Apprentissage automatique scientifique')}</b><span>{tr('Surrogates trained on solver output and evaluated on held-out cases, including a documented case where the surrogate learned an artefact of its training data.', 'Substituts entraînés sur des sorties de solveurs et évalués hors échantillon, dont un cas documenté où le substitut a appris un artefact de ses données.')} <a href={caseLink('thermal-surrogate')}>{tr('Case study', 'Étude de cas')} →</a></span></li>
+          <li><b>{tr('Computational acceleration', 'Accélération du calcul')}</b><span>{tr('A 2.17 s solve replaced by a 0.13 ms prediction; a PyTorch GPU path for the dust renderer.', 'Un calcul de 2,17 s remplacé par une prédiction de 0,13 ms ; un chemin GPU PyTorch pour le rendu de poussière.')}</span></li>
+          <li><b>{tr('Remote sensing', 'Télédétection')}</b><span>{tr('An interest I have not yet worked on professionally: radiative-transfer models such as DART, atmospheric correction, emulation of expensive physical models. Two longer notes:', 'Un intérêt pas encore pratiqué professionnellement : modèles de transfert radiatif comme DART, correction atmosphérique, émulation de modèles physiques coûteux. Deux notes plus longues :')} <a href={P('cesbio/')}>{tr('Learning to emulate radiative transfer', 'Apprendre à émuler le transfert radiatif')} →</a> · <a href={P('onera/')}>{tr('Imaging through the atmosphere', 'Imager à travers l’atmosphère')} →</a></span></li>
+        </ul>
+      </section>
+
+      <!-- GRADUATE ADMISSIONS -->
+      <section id="graduate" aria-labelledby="gr-title" class="ov-section">
+        <div class="ov-head">
+          <p class="chapter__num">{tr('For graduate admissions committees', 'Pour les commissions d’admission en master et doctorat')}</p>
+          <h2 id="gr-title" class="h-l">{tr('Preparation, trajectory, intentions', 'Formation, parcours, intentions')}</h2>
+        </div>
+        <div class="grid-3" style="align-items:start">
+          <div class="card">
+            <p class="meta">{tr('Academic preparation', 'Formation')}</p>
+            <ul class="small plain">
+              <li><b>2022 – 2024</b> · {tr('Preparatory cycle in mathematics and physics, IPEIS Sfax. National engineering entrance exam: 92nd of 1,600.', 'Classes préparatoires mathématiques et physique, IPEIS Sfax. Concours national d’entrée : 92e sur 1 600.')}</li>
+              <li><b>2024 – 2027</b> · {tr('Engineering cycle in Information and Communication Technology, Sup’Com, University of Carthage (final year in progress).', 'Cycle ingénieur en Technologies de l’Information et de la Communication, Sup’Com, Université de Carthage (dernière année en cours).')}</li>
+              <li><b>{tr('Languages', 'Langues')}</b> · {tr('English C1 (TOEIC 985/990), French B2, Arabic native.', 'Anglais C1 (TOEIC 985/990), français B2, arabe langue maternelle.')}</li>
+            </ul>
+          </div>
+          <div class="card">
+            <p class="meta">{tr('Research trajectory', 'Parcours de recherche')}</p>
+            <ul class="small plain">
+              <li><b>2025</b> · {tr('Two second places in IEEE competitions (embedded AI, IoT).', 'Deux deuxièmes places en compétitions IEEE (IA embarquée, IoT).')}</li>
+              <li><b>2026</b> · {tr('Research internship: Blur UAV, physics-based degradation of drone video (REDX Technologies & AtharX).', 'Stage de recherche : Blur UAV, dégradation physique de vidéos de drone (REDX Technologies & AtharX).')}</li>
+              <li><b>2026</b> · {tr('Independent solver-plus-surrogate and geometry projects, published with code and limits.', 'Projets personnels solveur + substitut et géométrie, publiés avec code et limites.')}</li>
+              <li><b>2026 – 27</b> · {tr('Tutored research project: GreenBench, energy measurement (team of two).', 'Projet tutoré de recherche : GreenBench, mesure énergétique (binôme).')}</li>
+              <li><b>2027</b> · {tr('Available for an end-of-studies internship from 10 February; graduate research afterwards.', 'Disponible pour un stage de fin d’études à partir du 10 février ; recherche en master ou doctorat ensuite.')}</li>
+            </ul>
+          </div>
+          <div class="card">
+            <p class="meta">{tr('What I want to work on', 'Ce sur quoi je veux travailler')}</p>
+            <p class="small">{tr('The place where a physical model and a learned model meet interests me most: when a network can stand in for an expensive simulation, how to train it on data one can trust, and how to tell when it fails. Atmospheric imaging is where I started; I would like to continue on physics-based simulation and learned models of physical systems in a master’s or doctoral research setting.', 'Ce qui m’intéresse le plus, c’est le point de rencontre entre un modèle physique et un modèle appris : quand un réseau peut remplacer une simulation coûteuse, comment l’entraîner sur des données fiables, et comment savoir quand il échoue. L’imagerie atmosphérique est mon point de départ ; j’aimerais poursuivre sur la simulation physique et les modèles appris de systèmes physiques, dans un cadre de recherche en master ou en doctorat.')}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHIVE -->
+      <section id="archive" aria-labelledby="ar-title" class="ov-section" data-archive>
+        <div class="ov-head">
+          <h2 id="ar-title" class="h-l">{tr('Complete project archive', 'Archive complète des projets')}</h2>
+          <p class="muted">{tr('Every project worth showing, including small and unfinished ones — each with its context, its status and what is or is not public. A project can belong to several disciplines.', 'Tous les projets utiles à montrer, y compris les petits et les inachevés — chacun avec son contexte, son état et ce qui est public ou non. Un projet peut relever de plusieurs disciplines.')}</p>
+        </div>
         <div class="filters">
           <label class="sr-only" for="q">{tr('Search projects', 'Rechercher un projet')}</label>
-          <input id="q" type="search" placeholder={tr('Search: turbulence, Qiskit, ROS 2, energy…', 'Rechercher : turbulence, Qiskit, ROS 2, énergie…')} data-q />
-          <div class="seg" role="group" aria-label={tr('Filter by domain', 'Filtrer par domaine')}>
+          <input id="q" type="search" placeholder={tr('Search: turbulence, Qiskit, Kafka, energy…', 'Rechercher : turbulence, Qiskit, Kafka, énergie…')} data-q />
+          <div class="seg" role="group" aria-label={tr('Filter by discipline', 'Filtrer par discipline')}>
             <button type="button" aria-pressed="true" data-dom="all">{tr('All', 'Tous')}</button>
-            {order.map((d) => <button type="button" aria-pressed="false" data-dom={d}>{domains[d][lang]}</button>)}
+            {disciplineOrder.map((d) => <button type="button" aria-pressed="false" data-dom={d}>{disciplines[d][lang]}</button>)}
+            <button type="button" aria-pressed="false" data-dom="awards">{tr('Awards', 'Distinctions')}</button>
           </div>
           <span class="count" aria-live="polite" data-count></span>
         </div>
         <div class="index-list">
-          {all.map((p) => (
-            <article class="index-item" data-item data-domain={p.domain} data-text={`${p.title[lang]} ${p.short[lang]} ${p.tech.join(' ')} ${p.context[lang]}`.toLowerCase()}>
+          {projects.map((p) => (
+            <article class="index-item" data-item data-domain={[...p.disciplines, ...(p.award ? ['awards'] : [])].join(' ')} data-text={`${p.title[lang]} ${p.short[lang]} ${p.tech.join(' ')} ${p.context[lang]}`.toLowerCase()}>
               <p class="yr">{p.year}</p>
               <div>
-                <h3>{p.featured ? <a href={href(`projects/${p.slug}/`, lang)}>{p.title[lang]}</a> : p.title[lang]}</h3>
+                <h3>{p.featured ? <a href={caseLink(p.slug)}>{p.title[lang]}</a> : p.title[lang]}</h3>
                 <p>{p.short[lang]}</p>
+                {p.status && !p.featured && <p class="small muted">{p.status[lang]}</p>}
                 <div class="chips">
-                  <span class="chip chip--sky">{domains[p.domain][lang]}</span>
+                  {p.award && <span class="chip chip--sun">{p.award[lang]}</span>}
+                  <span class={`chip ${chipFor[p.state]}`}>{statusLabel[p.state][lang]}</span>
                   <span class="chip">{p.context[lang]}</span>
                   {p.team && <span class={`chip ${p.team === 'team' ? 'chip--sun' : 'chip--ok'}`}>{p.team === 'team' ? ui.common.team[lang] : ui.common.individual[lang]}</span>}
                   {!p.publicCode && <span class="chip">{ui.common.private[lang]}</span>}
-                  {p.tech.slice(0, 4).map((t) => <span class="chip">{t}</span>)}
+                  {p.disciplines.map((d) => <span class="chip chip--sky">{disciplines[d][lang]}</span>)}
                 </div>
               </div>
               <div class="links">
-                {p.featured && <a href={href(`projects/${p.slug}/`, lang)}>{ui.common.caseStudy[lang]} →</a>}
+                {p.featured && <a href={caseLink(p.slug)}>{ui.common.caseStudy[lang]} →</a>}
                 {p.links.map((l) => <a href={l.url}>{l.label[lang]} ↗</a>)}
               </div>
             </article>
@@ -91,28 +232,42 @@ const all = [...projects].sort((a, b) => order.indexOf(a.domain) - order.indexOf
         <p class="empty" data-empty>{tr('No project matches this search.', 'Aucun projet ne correspond à cette recherche.')}</p>
       </section>
 
-      <section aria-labelledby="ed-title" class="grid-2" style="margin-bottom:80px;align-items:start">
+      <!-- ABOUT -->
+      <section id="about" aria-labelledby="ed-title" class="grid-2 ov-section" style="align-items:start">
         <div>
-          <h2 id="ed-title" class="h-l" style="margin-bottom:18px">{tr('Education & experience', 'Formation & expérience')}</h2>
+          <h2 id="ed-title" class="h-l" style="margin-bottom:18px">{tr('Education and experience', 'Formation et expérience')}</h2>
           <ul class="match">
-            <li><b>2024 – 2027</b><span>{tr('Engineering cycle, ICT — Sup’Com, University of Carthage (Tunis)', 'Cycle ingénieur, TIC — Sup’Com, Université de Carthage (Tunis)')}</span></li>
-            <li><b>2022 – 2024</b><span>{tr('Preparatory cycle, Mathematics & Physics — IPEIS (Sfax); national entrance exam rank 92 / 1,600', 'Classes préparatoires Mathématiques & Physique — IPEIS (Sfax) ; rang 92 / 1 600 au concours national')}</span></li>
-            <li><b>{tr('Jun – Aug 2026', 'juin – août 2026')}</b><span>{tr('Research & software engineering intern — REDX Technologies & AtharX (Blur UAV)', 'Stagiaire recherche & ingénierie logicielle — REDX Technologies & AtharX (Blur UAV)')}</span></li>
-            <li><b>{tr('Jul – Aug 2025', 'juil. – août 2025')}</b><span>{tr('Software development intern — Talan Tunisie', 'Stagiaire en développement logiciel — Talan Tunisie')}</span></li>
+            <li><b>2024 – 2027</b><span>{tr('Engineering cycle, Information and Communication Technology — Sup’Com, University of Carthage (Tunis)', 'Cycle ingénieur, Technologies de l’Information et de la Communication — Sup’Com, Université de Carthage (Tunis)')}</span></li>
+            <li><b>2022 – 2024</b><span>{tr('Preparatory cycle, Mathematics and Physics — IPEIS (Sfax); national entrance exam rank 92 / 1,600', 'Classes préparatoires Mathématiques et Physique — IPEIS (Sfax) ; rang 92 / 1 600 au concours national')}</span></li>
+            <li><b>{tr('Jun – Aug 2026', 'juin – août 2026')}</b><span>{tr('Research and software engineering intern — REDX Technologies & AtharX (Blur UAV)', 'Stagiaire recherche et ingénierie logicielle — REDX Technologies & AtharX (Blur UAV)')}</span></li>
+            <li><b>{tr('Jul – Aug 2025', 'juil. – août 2025')}</b><span>{tr('Software development intern — Talan Tunisie (full-stack platform)', 'Stagiaire en développement logiciel — Talan Tunisie (plateforme full-stack)')}</span></li>
             <li><b>2025</b><span>{tr('2nd place, IEEE CASS & CRFID Challenge · 2nd place, Tech4Health (IEEE ENET’Com)', '2e place, IEEE CASS & CRFID Challenge · 2e place, Tech4Health (IEEE ENET’Com)')}</span></li>
+            <li><b>2025</b><span>{tr('MathWorks: Core Signal Processing Techniques in MATLAB (learning path); MATLAB, Signal Processing and Image Processing Onramps', 'MathWorks : Core Signal Processing Techniques in MATLAB (parcours) ; Onramps MATLAB, Signal Processing et Image Processing')}</span></li>
             <li><b>{tr('Languages', 'Langues')}</b><span>{tr('Arabic (native) · English C1 (TOEIC 985/990) · French B2', 'Arabe (maternelle) · anglais C1 (TOEIC 985/990) · français B2')}</span></li>
           </ul>
         </div>
         <div>
-          <h2 class="h-l" style="margin-bottom:18px">{tr('Methods & tools', 'Méthodes & outils')}</h2>
+          <h2 class="h-l" style="margin-bottom:18px">{tr('Methods and tools', 'Méthodes et outils')}</h2>
           <ul class="match">
             <li><b>{tr('Imaging physics', 'Physique de l’image')}</b><span>{tr('Beer–Lambert extinction, Mie / Henyey–Greenstein scattering, turbulence (P2S), Marshall–Palmer rain, ego-motion blur', 'Extinction de Beer–Lambert, diffusion Mie / Henyey–Greenstein, turbulence (P2S), pluie de Marshall–Palmer, flou de mouvement propre')}</span></li>
-            <li><b>{tr('Numerics', 'Numérique')}</b><span>{tr('Finite differences / volumes, projection method, explicit stability, ray marching', 'Différences / volumes finis, méthode de projection, stabilité explicite, lancer de rayons')}</span></li>
-            <li><b>{tr('Learning', 'Apprentissage')}</b><span>PyTorch, LSTM, MLP {tr('surrogates', 'substituts')}, VAE, scikit-learn</span></li>
-            <li><b>{tr('Vision', 'Vision')}</b><span>{tr('OpenCV, optical flow, homography, visual odometry, triangulation, monocular depth, segmentation', 'OpenCV, flot optique, homographie, odométrie visuelle, triangulation, profondeur monoculaire, segmentation')}</span></li>
+            <li><b>{tr('Numerics', 'Numérique')}</b><span>{tr('Finite differences and volumes, projection method, explicit stability, ray marching', 'Différences et volumes finis, méthode de projection, stabilité explicite, lancer de rayons')}</span></li>
+            <li><b>{tr('Learning', 'Apprentissage')}</b><span>PyTorch, LSTM, MLP {tr('surrogates', 'substituts')}, VAE, scikit-learn, {tr('anomaly detection (Isolation Forest, HMM)', 'détection d’anomalies (Isolation Forest, HMM)')}</span></li>
+            <li><b>{tr('Vision', 'Vision')}</b><span>{tr('OpenCV, optical flow, homography, visual odometry, triangulation, monocular depth, segmentation, OCR', 'OpenCV, flot optique, homographie, odométrie visuelle, triangulation, profondeur monoculaire, segmentation, OCR')}</span></li>
             <li><b>{tr('Measurement', 'Mesure')}</b><span>{tr('Hardware energy counters, bootstrap confidence intervals, effect sizes', 'Compteurs d’énergie matériels, intervalles bootstrap, tailles d’effet')}</span></li>
-            <li><b>{tr('Software', 'Logiciel')}</b><span>Python, C++, MATLAB, SQL, three.js / WebGL, ROS 2, Docker, Kafka</span></li>
+            <li><b>{tr('Software', 'Logiciel')}</b><span>Python, C++, MATLAB, SQL, Java · Spring Boot, Angular, FastAPI · Docker, Kafka, ROS 2 · three.js / WebXR</span></li>
           </ul>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact" aria-labelledby="ct-title" class="ov-section contact-strip">
+        <h2 id="ct-title" class="h-l">{tr('Contact', 'Contact')}</h2>
+        <p class="lede">{tr('Whether you run a research group or an engineering team, I would be glad to hear about the problems you work on.', 'Que vous dirigiez une équipe de recherche ou d’ingénierie, je serais heureux d’échanger sur les problèmes qui vous occupent.')}</p>
+        <div class="toc">
+          <a class="btn btn--primary" href="mailto:bilel.khlif@supcom.tn">bilel.khlif@supcom.tn</a>
+          <a class="btn" href={cv} download>{tr('CV (PDF)', 'CV (PDF)')}</a>
+          <a class="btn" href="https://github.com/bilelkhlif" rel="me">GitHub ↗</a>
+          <a class="btn" href="https://www.linkedin.com/in/bilel-khlif" rel="me">LinkedIn ↗</a>
         </div>
       </section>
     </div>
@@ -131,7 +286,7 @@ const all = [...projects].sort((a, b) => order.indexOf(a.domain) - order.indexOf
         const terms = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
         let n = 0;
         items.forEach((it) => {
-          const ok = (dom === 'all' || it.dataset.domain === dom) && terms.every((t) => it.dataset.text!.includes(t));
+          const ok = (dom === 'all' || it.dataset.domain!.split(' ').includes(dom)) && terms.every((t) => it.dataset.text!.includes(t));
           it.hidden = !ok; if (ok) n++;
         });
         count.textContent = fr ? `${n} projet${n > 1 ? 's' : ''}` : `${n} project${n === 1 ? '' : 's'}`;

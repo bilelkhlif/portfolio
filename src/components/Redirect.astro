@@ -1,0 +1,22 @@
+---
+// Static redirect (GitHub Pages has no server-side redirects): meta refresh, canonical and a visible link.
+interface Props { to: string; lang: 'en' | 'fr' }
+const { to, lang } = Astro.props;
+const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{lang === 'fr' ? 'Projets — Bilel Khlif' : 'Projects — Bilel Khlif'}</title>
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href={site + to} />
+  <meta http-equiv="refresh" content={`0; url=${to}`} />
+  <style>body{background:#04060b;color:#e9e6df;font:16px/1.5 system-ui,sans-serif;padding:40px}a{color:#8fd4ff}</style>
+</head>
+<body>
+  <p><a href={to}>{lang === 'fr' ? 'Voir les projets' : 'See the projects'} →</a></p>
+  <script is:inline define:vars={{ to }}>location.replace(to);</script>
+</body>
+</html>

@@ -57,6 +57,8 @@ export async function scrollThrough(page: Page, pause = 120) {
 }
 
 export async function stageSettled(page: Page) {
+  // touch devices start the experience on the first interaction: act like a reader who begins to scroll
+  await page.evaluate(() => { window.scrollBy(0, 1); window.dispatchEvent(new Event('scroll')); });
   // the experience either renders (stage-ready), degrades to stills (stage-static), or WebGL is absent
   await expect.poll(async () => page.evaluate(() => {
     const c = document.documentElement.classList;

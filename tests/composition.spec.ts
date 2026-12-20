@@ -6,7 +6,7 @@ async function clearance(page: Page) {
   return page.evaluate(() => {
     const st = (window as any).__stage;
     if (!st || st.info.scene === 'none' || st.info.veil > 0.6) return null;
-    const els = [...document.querySelectorAll('.hero__inner > .kicker, .hero__inner > h1, .hero__inner > .lede, .hero__ctas .btn, .hero__inner > .small')]
+    const els = [...document.querySelectorAll('.hero__inner > p, .hero__inner > h1, .hero__ctas .btn')]
       .filter((e) => (e as HTMLElement).offsetParent);
     let worst = Infinity;
     for (const e of els) {
@@ -72,8 +72,8 @@ test.describe('scene composition never covers text', { tag: '@desktop-engines' }
     // headless Firefox/WebKit on this machine render WebGL at ~7-15 fps: assert progress, not a frame rate
     expect(await page.evaluate(() => (window as any).__stage.info.frames)).toBeGreaterThan(f1 + 2);
     await page.evaluate(() => document.getElementById('measure')!.scrollIntoView());
-    await page.waitForTimeout(1200);
-    expect(await page.evaluate(() => (window as any).__stage.info.resting)).toBe(true);
+    // the loop rests after a few consecutive veiled frames; slow headless engines under load need longer
+    await expect.poll(() => page.evaluate(() => (window as any).__stage.info.resting), { timeout: 8000 }).toBe(true);
     const f2 = await page.evaluate(() => (window as any).__stage.info.frames);
     await page.waitForTimeout(600);
     expect(await page.evaluate(() => (window as any).__stage.info.frames)).toBe(f2);

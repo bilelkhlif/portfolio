@@ -5,6 +5,7 @@ const PAGES = [
   '', 'fr/', 'research/', 'fr/research/', 'cesbio/', 'fr/cesbio/', 'onera/', 'fr/onera/',
   'projects/blur-uav/', 'projects/greenbench/', 'projects/cfd-lstm/', 'projects/thermal-surrogate/',
   'projects/visual-odometry/', 'projects/football-ar/', 'fr/projects/greenbench/', 'fr/projects/thermal-surrogate/',
+  'fr/projects/blur-uav/', 'fr/projects/cfd-lstm/', 'fr/projects/visual-odometry/', 'fr/projects/football-ar/',
 ];
 
 for (const path of PAGES) {
@@ -72,4 +73,53 @@ test('research archive search and domain filter', async ({ page }) => {
   expect(n).toBeLessThan(total);
   await page.fill('[data-q]', 'zzzz-no-match');
   await expect(page.locator('[data-empty]')).toBeVisible();
+});
+
+// ---- universal portfolio: any visitor finds who, what, CV, work and contact without the tour
+for (const lang of ['', 'fr/']) {
+  test(`home hero answers who / what / where, before any animation (${lang || 'en'})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(lang);
+    await expect(page.locator('h1')).toHaveText(/Bilel Khlif/);
+    await expect(page.locator('.hero__claim')).toBeVisible();
+    for (const sel of ['.hero__ctas a[href$="research/#projects"]', '.hero__ctas a[href$=".pdf"]', '.hero__ctas a[href^="mailto:"]']) {
+      await expect(page.locator(sel)).toBeInViewport();
+    }
+    // the nav carries no institution-specific entries
+    const nav = await page.locator('#nav-links').innerText();
+    expect(nav).not.toMatch(/CESBIO|ONERA|KAUST/);
+  });
+
+  test(`overview offers every pathway and the full record (${lang || 'en'})`, async ({ page }) => {
+    await page.goto(`${lang}research/`);
+    for (const id of ['projects', 'research', 'engineering', 'aerospace', 'graduate', 'archive', 'about', 'contact']) {
+      await expect(page.locator(`#${id}`), id).toHaveCount(1);
+    }
+    for (const id of ['research', 'engineering', 'aerospace', 'graduate']) await expect(page.locator(`.paths a[href="#${id}"]`)).toBeVisible();
+    await expect(page.locator('#projects .work__card')).toHaveCount(6);
+    expect(await page.locator('main').innerText()).toMatch(/92/);   // entrance-exam rank is stated
+  });
+}
+
+test('case studies carry the full structure, from problem to links', async ({ page }) => {
+  for (const slug of ['blur-uav', 'greenbench', 'cfd-lstm', 'thermal-surrogate', 'visual-odometry', 'football-ar']) {
+    await page.goto(`projects/${slug}/`);
+    for (const id of ['problem', 'why', 'contribution', 'method', 'implementation', 'results', 'limitations', 'learned', 'links']) {
+      await expect(page.locator(`h2#${id}`), `${slug} #${id}`).toHaveCount(1);
+    }
+    expect(await page.locator('#links + ul a').count(), slug).toBeGreaterThan(0);
+  }
+});
+
+test('shared links keep working: briefs and the /projects/ shortcut', async ({ page }) => {
+  for (const path of ['cesbio/', 'onera/', 'fr/cesbio/', 'fr/onera/']) {
+    const r = await page.goto(path);
+    expect(r?.status(), path).toBe(200);
+    await expect(page.locator('h1')).toBeVisible();
+    expect(await page.title()).not.toMatch(/^For |^Pour (le|l’)/);
+  }
+  await page.goto('projects/');
+  await expect(page).toHaveURL(/\/research\/#projects$/);
+  await page.goto('fr/projects/');
+  await expect(page).toHaveURL(/\/fr\/research\/#projects$/);
 });

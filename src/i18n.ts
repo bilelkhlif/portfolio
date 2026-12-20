@@ -19,12 +19,12 @@ export function asset(path: string): string {
 export const t = <T,>(v: L10n<T>, lang: Lang): T => v[lang];
 
 export const ui = {
-  role: { en: 'Physics-based imaging · AI', fr: 'Imagerie physique · IA' },
+  role: { en: 'Simulation · Vision · Scientific ML', fr: 'Simulation · Vision · ML scientifique' },
   nav: {
-    home: { en: 'Experience', fr: 'Expérience' },
-    research: { en: 'Research index', fr: 'Index des travaux' },
-    cesbio: { en: 'CESBIO', fr: 'CESBIO' },
-    onera: { en: 'ONERA', fr: 'ONERA' },
+    home: { en: 'Home', fr: 'Accueil' },
+    research: { en: 'Overview', fr: 'Vue d’ensemble' },
+    projects: { en: 'Projects', fr: 'Projets' },
+    about: { en: 'About', fr: 'Profil' },
     cv: { en: 'CV (PDF)', fr: 'CV (PDF)' },
     menu: { en: 'Menu', fr: 'Menu' },
     skip: { en: 'Skip to content', fr: 'Aller au contenu' },
@@ -48,7 +48,7 @@ export const ui = {
     individual: { en: 'Individual', fr: 'Individuel' },
     team: { en: 'Team', fr: 'Équipe' },
     private: { en: 'Code not public', fr: 'Code non public' },
-    back: { en: 'Back to the research index', fr: 'Retour à l’index des travaux' },
+    back: { en: 'Back to the overview', fr: 'Retour à la vue d’ensemble' },
     illustrative: { en: 'Illustrative browser simulation', fr: 'Simulation illustrative (navigateur)' },
     research: { en: 'Research output', fr: 'Résultat de recherche' },
     clean: { en: 'Clean', fr: 'Original' },

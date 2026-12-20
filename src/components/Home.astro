@@ -14,15 +14,15 @@ const { lang } = Astro.props;
 const fr = lang === 'fr';
 const tr = (en: string, f: string) => (fr ? f : en);
 const cv = asset('cv/Bilel_Khlif_CV.pdf');
-const title = tr('Bilel Khlif — physics-based imaging and machine intelligence', 'Bilel Khlif — imagerie physique et intelligence artificielle');
+const title = tr('Bilel Khlif — simulation, computer vision and scientific machine learning', 'Bilel Khlif — simulation, vision par ordinateur et apprentissage scientifique');
 const description = tr(
-  'Research portfolio of Bilel Khlif, engineering student at Sup’Com (Tunis): physics-based simulation of atmospheric image degradation for UAVs, numerical solvers with neural surrogates, and rigorous energy benchmarking.',
-  'Portfolio de recherche de Bilel Khlif, élève ingénieur à Sup’Com (Tunis) : simulation physique des dégradations atmosphériques pour drones, solveurs numériques et substituts neuronaux, mesure rigoureuse de l’énergie.'
+  'Bilel Khlif, engineering student at Sup’Com (University of Carthage), trained in mathematics and physics: physics-based simulation, numerical solvers with neural surrogates, computer vision and the software around them. Projects with code and limitations, CV and contact.',
+  'Bilel Khlif, élève ingénieur à Sup’Com (Université de Carthage), formé en mathématiques et physique : simulation physique, solveurs numériques et substituts neuronaux, vision par ordinateur et le logiciel qui les entoure. Projets avec code et limites, CV et contact.'
 );
 const rail = [
   ['#orbit', tr('Orbit', 'Orbite')], ['#ground', tr('Ground truth', 'Vérité terrain')], ['#lab', tr('Atmosphere', 'Atmosphère')],
   ['#physics', tr('Solvers', 'Solveurs')], ['#vision', tr('Perception', 'Perception')], ['#measure', tr('Measurement', 'Mesure')],
-  ['#journey', tr('Path', 'Parcours')], ['#contact', tr('Next', 'La suite')],
+  ['#systems', tr('Systems', 'Systèmes')], ['#journey', tr('Path', 'Parcours')], ['#contact', tr('Contact', 'Contact')],
 ];
 const nf = (v: number, d = 0) => v.toLocaleString(fr ? 'fr-FR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
 const q = (gb as any).quality;
@@ -47,34 +47,31 @@ const q = (gb as any).quality;
     <section id="orbit" class="chapter" data-scene="descent" style="height:340vh" aria-labelledby="hero-title">
       <div class="hero wrap">
         <div class="hero__inner">
-          <p class="kicker fade-in"><span class="dot"></span>Bilel Khlif <span class="kicker__inst"><span>·</span> {tr('Engineering student, Sup’Com — University of Carthage', 'Élève ingénieur, Sup’Com — Université de Carthage')}</span></p>
-          <h1 id="hero-title" class="display">
-            <span class="reveal-line"><span>{tr('Every image', 'Toute image')}</span></span><br />
-            <span class="reveal-line"><span>{tr('passes through', 'traverse')}</span></span><br />
-            <span class="reveal-line"><span class="em-serif">{tr('an atmosphere.', 'une atmosphère.')}</span></span>
-          </h1>
+          <p class="kicker fade-in"><span class="dot"></span>{tr('Engineering student', 'Élève ingénieur')} <span class="kicker__inst"><span>·</span> Sup’Com — {tr('University of Carthage', 'Université de Carthage')}</span></p>
+          <h1 id="hero-title" class="display"><span class="reveal-line"><span>Bilel Khlif</span></span></h1>
+          <p class="hero__claim fade-in">{tr('I turn physical phenomena into simulations, measurements and ', 'Je transforme des phénomènes physiques en simulations, en mesures et en ')}<em>{tr('learning systems', 'systèmes d’apprentissage')}</em>{tr(' — and I say where they stop working.', ' — et je dis où ils cessent de fonctionner.')}</p>
           <p class="lede lede--long fade-in">{tr(
-            'I model what happens on the way: physics-based simulation of dust, heat shimmer, rain and motion for aerial cameras; numerical solvers paired with neural surrogates; and measurements that hold up to statistics. I am looking for a research internship (February–September 2027) and, after it, a PhD.',
-            'Je modélise ce qui arrive en chemin : simulation physique de la poussière, de la turbulence, de la pluie et du bougé pour les caméras aériennes ; solveurs numériques couplés à des substituts neuronaux ; et des mesures qui résistent aux statistiques. Je cherche un stage de recherche (février–septembre 2027), puis une thèse.')}</p>
-          <p class="lede lede--short fade-in">{tr('Physics-based simulation of how dust, heat, rain and motion degrade aerial images; solvers with neural surrogates. Seeking a research internship (Feb–Sep 2027), then a PhD.', 'Simulation physique des dégradations d’images aériennes par la poussière, la chaleur, la pluie et le bougé ; solveurs et substituts neuronaux. Je cherche un stage de recherche (fév.–sept. 2027), puis une thèse.')}</p>
+            'Trained first in mathematics and physics (92nd of 1,600 in Tunisia’s national engineering entrance exam), now in the final year of an engineering degree in information and communication technology. So far: a physics-based degradation pipeline for drone imagery (research internship), numerical solvers paired with neural surrogates, a statistically careful energy benchmark, and computer-vision and AR systems.',
+            'Formé d’abord en mathématiques et physique (92e sur 1 600 au concours national tunisien d’entrée aux écoles d’ingénieurs), aujourd’hui en dernière année d’un cycle ingénieur en technologies de l’information et de la communication. Jusqu’ici : un pipeline de dégradation physique pour l’imagerie de drone (stage de recherche), des solveurs numériques couplés à des substituts neuronaux, un banc de mesure énergétique rigoureux, et des systèmes de vision par ordinateur et de RA.')}</p>
+          <p class="lede lede--short fade-in">{tr(
+            'Mathematics and physics first (92nd of 1,600 nationally), now final-year ICT engineering: simulation, computer vision and scientific ML — with code, results and limits published.',
+            'Mathématiques et physique d’abord (92e sur 1 600 au concours national), aujourd’hui ingénieur TIC en dernière année : simulation, vision par ordinateur et ML scientifique — code, résultats et limites publiés.')}</p>
           <div class="hero__ctas fade-in">
-            <a class="btn btn--primary" href="#ground">{tr('Begin the descent', 'Commencer la descente')} <span class="arrow" aria-hidden="true">↓</span></a>
-            <a class="btn" href={href('research/', lang)}>{tr('Skip to the research index', 'Aller à l’index des travaux')} <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--primary" href={href('research/', lang) + '#projects'}>{tr('Selected work', 'Travaux choisis')} <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn" href={cv} download>{tr('CV (PDF)', 'CV (PDF)')} <span class="arrow" aria-hidden="true">↓</span></a>
+            <a class="btn" href="mailto:bilel.khlif@supcom.tn">{tr('Email', 'Courriel')}</a>
           </div>
-          <p class="facets fade-in" aria-label={tr('Interests', 'Centres d’intérêt')}>
-            <span>{tr('Atmospheric imaging', 'Imagerie atmosphérique')}</span><span>{tr('Computer vision', 'Vision par ordinateur')}</span><span>{tr('Simulation & surrogates', 'Simulation & substituts')}</span><span>{tr('Remote sensing', 'Télédétection')}</span>
-          </p>
-          <p class="small muted fade-in" style="margin-top:22px">{tr('Short on time?', 'Peu de temps ?')} <a href={cv} download>{tr('CV (PDF)', 'CV (PDF)')}</a> · <a href={href('cesbio/', lang)}>{tr('CESBIO brief', 'Dossier CESBIO')}</a> · <a href={href('onera/', lang)}>{tr('ONERA brief', 'Dossier ONERA')}</a> · <a href="mailto:bilel.khlif@supcom.tn">bilel.khlif@supcom.tn</a></p>
+          <p class="small muted fade-in hero__paths"><span>{tr('Quick paths', 'Accès directs')}</span> <a href={href('research/', lang) + '#research'}>{tr('Research', 'Recherche')}</a> <a href={href('research/', lang) + '#engineering'}>{tr('Engineering', 'Ingénierie')}</a> <a href={href('research/', lang) + '#aerospace'}>{tr('Aerospace & Earth observation', 'Aérospatial & observation de la Terre')}</a> <a href={href('research/', lang) + '#graduate'}>{tr('Graduate admissions', 'Admissions master / doctorat')}</a></p>
+          <p class="small muted fade-in hero__note">{tr('Available from 10 February 2027 for an end-of-studies internship, in a research lab or an engineering team.', 'Disponible à partir du 10 février 2027 pour un stage de fin d’études, en laboratoire ou en équipe d’ingénierie.')} <a href="#ground">{tr('Or scroll for the visual tour', 'Ou faites défiler pour la visite visuelle')} ↓</a></p>
         </div>
-        <div class="hero__scroll" aria-hidden="true">{tr('Scroll', 'Défiler')}<i></i></div>
       </div>
       <div class="wrap steps steps--orbit">
         <div class="step-slot"><div class="panel step rv">
           <p class="chapter__num">00 — {tr('Orbit', 'Orbite')}</p>
           <h2 class="h-m" style="margin-top:10px">{tr('The view from above is already an inference.', 'La vue d’en haut est déjà une inférence.')}</h2>
           <p>{tr(
-            'A satellite or a drone never sees the ground directly: it sees light that was scattered, absorbed and blurred by the air in between. That gap between the scene and the sensor is what my work tries to model.',
-            'Un satellite ou un drone ne voit jamais le sol directement : il voit une lumière diffusée, absorbée et floutée par l’air traversé. C’est cet écart entre la scène et le capteur que mon travail cherche à modéliser.')}</p>
+            'A satellite or a drone never sees the ground directly: it sees light that was scattered, absorbed and blurred by the air in between. That gap between the scene and the sensor is one of the problems I work on — and the thread of this tour.',
+            'Un satellite ou un drone ne voit jamais le sol directement : il voit une lumière diffusée, absorbée et floutée par l’air traversé. Cet écart entre la scène et le capteur est l’un des problèmes sur lesquels je travaille — et le fil de cette visite.')}</p>
           <p class="small muted">{tr(
             'Rendered live: single-scattering atmosphere (Rayleigh + Mie, ray-marched), NASA Blue Marble and Black Marble imagery, 5,080 stars placed from the Yale Bright Star Catalogue, and the Sun at its computed position — afternoon over Tunis today, or the real instant: ',
             'Rendu en direct : atmosphère en diffusion simple (Rayleigh + Mie, lancer de rayons), imagerie NASA Blue Marble et Black Marble, 5 080 étoiles placées d’après le Yale Bright Star Catalogue, et le Soleil à sa position calculée — l’après-midi sur Tunis aujourd’hui, ou l’instant réel : ')}<button class="chip" type="button" data-sun-live aria-pressed="false" style="cursor:pointer;background:none">{tr('use live Sun', 'Soleil en temps réel')}</button></p>
@@ -402,7 +399,47 @@ const q = (gb as any).quality;
       </div>
     </section>
 
-    <!-- 06 — PATH -->
+    <!-- 06 — SYSTEMS -->
+    <section id="systems" class="flow flow--solid" aria-labelledby="systems-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="chapter__num">06 — {tr('Engineering', 'Ingénierie')}</p>
+            <h2 id="systems-title" class="h-xl" style="margin-top:12px">{tr('Software that has to keep working', 'Du logiciel qui doit tenir')}</h2>
+          </div>
+          <p class="lede">{tr('Not everything I build is research. Internship, competition and team projects where the job was a working system: APIs, data streams, retrieval and embedded pipelines. Status and team size are stated for each.', 'Tout ce que je construis n’est pas de la recherche. Des projets de stage, de compétition et d’équipe où il fallait un système qui fonctionne : API, flux de données, recherche documentaire, chaînes embarquées. L’état et la taille de l’équipe sont indiqués pour chacun.')}</p>
+        </div>
+        <div class="grid-2">
+          <article class="card rv">
+            <p class="meta">{tr('Internship · Talan Tunisie · Jul–Aug 2025', 'Stage · Talan Tunisie · juil.–août 2025')}</p>
+            <h3>{tr('Full-stack web platform', 'Plateforme web full-stack')}</h3>
+            <p>{tr('A secured REST API (Spring Boot, JWT) with an Angular front end and an optimised MySQL schema, containerised with Docker; I took part in the full cycle from design to production.', 'Une API REST sécurisée (Spring Boot, JWT) avec un front Angular et un schéma MySQL optimisé, conteneurisée avec Docker ; j’ai participé à tout le cycle, de la conception à la production.')}</p>
+            <div class="chips"><span class="chip chip--ok">{tr('Completed', 'Terminé')}</span><span class="chip">Spring Boot</span><span class="chip">Angular</span><span class="chip">Docker</span></div>
+          </article>
+          <article class="card rv">
+            <p class="meta">{tr('Team project · 2026 – in progress', 'Projet d’équipe · 2026 – en cours')}</p>
+            <h3>{tr('Real-time market-data platform', 'Plateforme de données de marché en temps réel')}</h3>
+            <p>{tr('Microservices around a Kafka pipeline for streaming and persistence, anomaly detection with Isolation Forest and hidden Markov models, secure logging and monitoring, Docker deployment. Co-developed; the code is not public.', 'Des microservices autour d’un pipeline Kafka pour le flux et la persistance, détection d’anomalies par Isolation Forest et modèles de Markov cachés, journalisation sécurisée et supervision, déploiement Docker. Co-développé ; le code n’est pas public.')}</p>
+            <div class="chips"><span class="chip chip--sky">{tr('In progress', 'En cours')}</span><span class="chip">Kafka</span><span class="chip">{tr('Microservices', 'Microservices')}</span><span class="chip">{tr('Code not public', 'Code non public')}</span></div>
+          </article>
+          <article class="card rv">
+            <p class="meta">{tr('Personal projects · 2025 – 2026', 'Projets personnels · 2025 – 2026')}</p>
+            <h3>{tr('Retrieval and document pipelines', 'Recherche documentaire et chaînes de traitement')}</h3>
+            <p>{tr('BioHub: document ingestion (scraping, PDF parsing, embeddings), Qdrant indexing with cosine similarity and HNSW, and contextual answer generation — no retrieval-quality evaluation published yet. PDF-to-Video: a FastAPI job service that extracts a PDF, scripts a narration with a language model, synthesises speech and composes the video.', 'BioHub : ingestion de documents (scraping, analyse de PDF, embeddings), indexation Qdrant (similarité cosinus, HNSW) et génération de réponses contextualisées — aucune évaluation de la qualité de recherche publiée à ce jour. PDF-to-Video : un service de tâches FastAPI qui extrait un PDF, rédige une narration avec un modèle de langage, synthétise la voix et compose la vidéo.')}</p>
+            <div class="chips"><span class="chip">Qdrant</span><span class="chip">FastAPI</span><a class="chip" href="https://github.com/bilelkhlif/gvid1.0">PDF-to-Video ↗</a></div>
+          </article>
+          <article class="card rv">
+            <p class="meta">{tr('Competitions · 2025 · two 2nd places', 'Compétitions · 2025 · deux 2e places')}</p>
+            <h3>{tr('Edge AI and IoT', 'IA embarquée et IoT')}</h3>
+            <p>{tr('SIMA (Tech4Health, IEEE ENET’Com): OCR of vital signs read from bedside monitors, anomaly detection, an ESP32-CAM / Raspberry Pi video pipeline and a real-time dashboard. IEEE CASS & CRFID Challenge: tracking, fault detection and wind-turbine yaw control for solar and wind energy, with mobile monitoring.', 'SIMA (Tech4Health, IEEE ENET’Com) : OCR des constantes lues sur les moniteurs, détection d’anomalies, chaîne vidéo ESP32-CAM / Raspberry Pi et tableau de bord temps réel. IEEE CASS & CRFID Challenge : suivi, détection de défauts et contrôle de lacet d’éolienne pour l’énergie solaire et éolienne, avec supervision mobile.')}</p>
+            <div class="chips"><span class="chip chip--sun">{tr('2nd place × 2', '2e place × 2')}</span><span class="chip">ESP32-CAM</span><span class="chip">Raspberry Pi</span><span class="chip">OCR</span></div>
+          </article>
+        </div>
+        <p class="small muted" style="margin-top:22px">{tr('Skills matrix with evidence, and measured performance figures:', 'Compétences avec preuves, et chiffres de performance mesurés :')} <a href={href('research/', lang) + '#engineering'}>{tr('engineering overview', 'vue d’ensemble ingénierie')} →</a></p>
+      </div>
+    </section>
+
+    <!-- 07 — PATH -->
     <section id="journey" class="flow flow--solid" aria-labelledby="journey-title">
       <div class="wrap journey">
         <div class="portrait rv">
@@ -410,7 +447,7 @@ const q = (gb as any).quality;
           <p class="small muted" style="margin-top:12px">{tr('Sup’Com — Higher School of Communication of Tunis, University of Carthage.', 'Sup’Com — École Supérieure des Communications de Tunis, Université de Carthage.')}</p>
         </div>
         <div>
-          <p class="chapter__num">06 — {tr('Path', 'Parcours')}</p>
+          <p class="chapter__num">07 — {tr('Path', 'Parcours')}</p>
           <h2 id="journey-title" class="h-xl" style="margin:12px 0 40px">{tr('Mathematics and physics first. Then images.', 'Les mathématiques et la physique d’abord. Puis les images.')}</h2>
           <ol class="timeline">
             <li class="rv"><p class="when">2022 – 2024</p><h3>{tr('Preparatory cycle, Mathematics & Physics', 'Classes préparatoires, Mathématiques & Physique')}</h3><p class="where">IPEIS — {tr('Preparatory Institute for Engineering Studies of Sfax', 'Institut Préparatoire aux Études d’Ingénieur de Sfax')}</p><p>{tr('Analysis, linear algebra, mechanics, electromagnetism, thermodynamics and optics. Ranked 92nd of 1,600 in the national engineering entrance examination.', 'Analyse, algèbre linéaire, mécanique, électromagnétisme, thermodynamique et optique. Classé 92e sur 1 600 au concours national d’entrée aux écoles d’ingénieurs.')}</p></li>
@@ -419,7 +456,7 @@ const q = (gb as any).quality;
             <li class="rv"><p class="when">2025</p><h3>{tr('Two second places in IEEE competitions', 'Deux deuxièmes places en compétitions IEEE')}</h3><p class="where">IEEE CASS &amp; CRFID Challenge · Tech4Health, IEEE ENET’Com</p><p>{tr('An AI/IoT system for solar and wind energy optimisation, and SIMA, an edge-AI intensive-care monitoring assistant (OCR of vital signs, anomaly detection, ESP32-CAM / Raspberry Pi pipeline).', 'Un système IA/IoT d’optimisation de l’énergie solaire et éolienne, et SIMA, un assistant de surveillance en réanimation par IA embarquée (OCR des constantes, détection d’anomalies, pipeline ESP32-CAM / Raspberry Pi).')}</p></li>
             <li class="rv"><p class="when">{tr('Jun – Aug 2026', 'juin – août 2026')}</p><h3>{tr('Research & software engineering intern', 'Stagiaire recherche & ingénierie logicielle')}</h3><p class="where">REDX Technologies &amp; AtharX</p><p>{tr('Blur UAV: a physics-based synthetic degradation pipeline and benchmark dataset for aerial surveillance.', 'Blur UAV : un pipeline de dégradation synthétique fondé sur la physique et un jeu de données de référence pour la surveillance aérienne.')}</p></li>
             <li class="rv"><p class="when">2026 – 2027</p><h3>{tr('Tutored research project', 'Projet tutoré de recherche')}</h3><p class="where">Sup’Com · AIVRA / GET Wireless</p><p>{tr('GreenBench, an energy-measurement protocol for data-processing algorithms.', 'GreenBench, un protocole de mesure énergétique pour les algorithmes de traitement de données.')}</p></li>
-            <li class="rv future"><p class="when">{tr('From February 2027', 'À partir de février 2027')}</p><h3>{tr('End-of-studies research internship → PhD', 'Stage de fin d’études en recherche → thèse')}</h3><p class="where">{tr('Available 10 February – 15 September 2027', 'Disponible du 10 février au 15 septembre 2027')}</p><p>{tr('Radiative transfer, atmospheric imaging and learned surrogates for physical models — ideally in a laboratory where simulation and observation meet.', 'Transfert radiatif, imagerie atmosphérique et substituts appris de modèles physiques — idéalement dans un laboratoire où simulation et observation se rencontrent.')}</p></li>
+            <li class="rv future"><p class="when">{tr('From February 2027', 'À partir de février 2027')}</p><h3>{tr('End-of-studies internship, then graduate research', 'Stage de fin d’études, puis recherche en master ou doctorat')}</h3><p class="where">{tr('Available 10 February – 15 September 2027', 'Disponible du 10 février au 15 septembre 2027')}</p><p>{tr('Physics-based simulation, imaging and learned models of physical systems — in a research laboratory or an R&D team where models meet real data.', 'Simulation physique, imagerie et modèles appris de systèmes physiques — en laboratoire de recherche ou en équipe R&D, là où les modèles rencontrent des données réelles.')}</p></li>
           </ol>
           <p class="small muted">{tr('Languages: Arabic (native), English (C1, TOEIC 985/990), French (B2).', 'Langues : arabe (langue maternelle), anglais (C1, TOEIC 985/990), français (B2).')}</p>
         </div>
@@ -431,16 +468,15 @@ const q = (gb as any).quality;
       <div class="wrap contact-stage">
         <div class="contact" style="width:100%">
           <div class="panel" style="max-width:720px">
-            <p class="chapter__num">07 — {tr('Next: research', 'La suite : la recherche')}</p>
+            <p class="chapter__num">08 — {tr('Contact', 'Contact')}</p>
             <h2 id="contact-title" class="h-xl" style="margin:12px 0 18px">{tr('Back to orbit — with better models of the air.', 'Retour en orbite — avec de meilleurs modèles de l’air.')}</h2>
-            <p class="lede">{tr('I want to spend the next years on the physics between scenes and sensors: radiative transfer, atmospheric correction, and learned emulators that make physical models fast enough to train on. If your group works on these questions, I would be glad to talk.', 'Je veux consacrer les prochaines années à la physique entre la scène et le capteur : transfert radiatif, correction atmosphérique, et émulateurs appris qui rendent les modèles physiques assez rapides pour l’apprentissage. Si votre équipe travaille sur ces questions, j’en discuterais volontiers.')}</p>
+            <p class="lede">{tr('I want to spend the next years on the physics between scenes and sensors, and on learned models that make physical simulation fast enough to use — in research, or in an engineering team that needs it. If your group works on simulation, imaging, scientific machine learning or the software around them, I would be glad to talk.', 'Les prochaines années, je veux les consacrer à la physique entre la scène et le capteur et aux modèles appris qui rendent la simulation physique assez rapide pour servir — en recherche, ou dans une équipe d’ingénierie qui en a besoin. Si votre équipe travaille sur la simulation, l’imagerie, l’apprentissage scientifique ou le logiciel qui les entoure, j’en discuterais volontiers.')}</p>
             <ul class="contact__list">
               <li><a href="mailto:bilel.khlif@supcom.tn"><span>bilel.khlif@supcom.tn</span><span>{tr('Email', 'Courriel')}</span></a></li>
               <li><a href={cv} download><span>{tr('Curriculum vitae', 'Curriculum vitæ')}</span><span>PDF ↓</span></a></li>
               <li><a href="https://github.com/bilelkhlif" rel="me"><span>github.com/bilelkhlif</span><span>GitHub ↗</span></a></li>
               <li><a href="https://www.linkedin.com/in/bilel-khlif" rel="me"><span>linkedin.com/in/bilel-khlif</span><span>LinkedIn ↗</span></a></li>
-              <li><a href={href('cesbio/', lang)}><span>{tr('For CESBIO: radiative transfer & DART', 'Pour le CESBIO : transfert radiatif & DART')}</span><span>{tr('Brief', 'Dossier')} →</span></a></li>
-              <li><a href={href('onera/', lang)}><span>{tr('For ONERA: aerial imaging through the atmosphere', 'Pour l’ONERA : imagerie aérienne à travers l’atmosphère')}</span><span>{tr('Brief', 'Dossier')} →</span></a></li>
+              <li><a href={href('research/', lang)}><span>{tr('Overview: projects, skills, education', 'Vue d’ensemble : projets, compétences, formation')}</span><span>{tr('Page', 'Page')} →</span></a></li>
             </ul>
           </div>
           <div class="cutout"><img src={asset('media/photo/portrait-cutout.webp')} alt={tr('Bilel Khlif, smiling, in a white polo shirt.', 'Bilel Khlif, souriant, en polo blanc.')} width="350" height="700" loading="lazy" /></div>
@@ -488,12 +524,14 @@ const q = (gb as any).quality;
       };
       const ric = (window as any).requestIdleCallback as undefined | ((cb: () => void, o?: { timeout: number }) => void);
       const soon = () => (ric ? ric(boot, { timeout: 600 }) : setTimeout(boot, 50));
-      // the identical still is on screen meanwhile; start on the first interaction or once the page is quiet
+      // the identical still is on screen meanwhile. Touch devices start on the first interaction only, so a
+      // visitor who reads the introduction and taps "CV" or "Selected work" never pays for the 3-D scene;
+      // desktops also start once the page is quiet.
       const coarse = matchMedia('(pointer: coarse)').matches;
       ['scroll', 'pointerdown', 'touchstart', 'keydown', 'wheel'].forEach((t) => addEventListener(t, soon, { once: true, passive: true }));
-      const later = () => setTimeout(soon, coarse ? 2500 : 900);
+      const later = () => setTimeout(soon, 900);
       if (location.hash) soon();
-      else if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+      else if (!coarse) { if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); }
     }
   </script>
 </Base>
