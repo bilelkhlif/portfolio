@@ -106,9 +106,8 @@ test.describe('immersive home page', () => {
     const cav = page.locator('[data-cavity]');
     await cav.scrollIntoViewIfNeeded();
     const s1 = Number(await page.locator('[data-step]').textContent());
-    await page.waitForTimeout(1500);
-    const s2 = Number(await page.locator('[data-step]').textContent());
-    expect(s2).toBeGreaterThan(s1);
+    // the solver advances on animation frames; a busy engine (3-D scene starting after the deep link) may delay the first ones
+    await expect.poll(async () => Number(await page.locator('[data-step]').textContent()), { timeout: 10_000 }).toBeGreaterThan(s1);
     const th = page.locator('[data-thermal]');
     await th.scrollIntoViewIfNeeded();
     await expect(page.locator('[data-amp]')).toHaveText(/0[.,]46/, { timeout: 20_000 });
